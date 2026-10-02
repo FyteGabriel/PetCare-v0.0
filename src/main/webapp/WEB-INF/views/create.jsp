@@ -19,7 +19,22 @@
     </section>
 
     <section id="registrar-servicio">
-        <%-- Registrar Servicio --%>
+        <h2>Registrar Servicio</h2>
+        <form action="${pageContext.request.contextPath}/servicios/guardar" method="post">
+            <label>Nombre:</label>
+            <input type="text" name="nombre" required><br>
+
+            <label>Descripción:</label>
+            <input type="text" name="descripcion"><br>
+
+            <label>Precio:</label>
+            <input type="number" step="0.01" name="precio" required><br>
+
+            <label>ID de categoría:</label>
+            <input type="number" name="categoria.id" required><br>
+
+            <button type="submit">Guardar servicio</button>
+        </form>
     </section>
 
     <section id="agendar-cita">
