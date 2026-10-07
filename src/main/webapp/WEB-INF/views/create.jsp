@@ -23,7 +23,42 @@
     </section>
 
     <section id="agendar-cita">
-        <%-- Agendar Cita --%>
+                <div style="margin-top: 20px; border: 1px solid #000; padding: 15px;">
+            <h3>Agendar Nueva Cita Veterinaria (PetCare)</h3>
+            
+            <c:if test="${not empty error}">
+                <p style="color:red;">${error}</p>
+            </c:if>
+
+            <form action="/citas/guardar" method="post">
+                <p>
+                    <label>Mascota:</label>
+                    <select name="mascota.idMascota" required>
+                        <c:forEach var="m" items="${mascotas}">
+                            <option value="${m.idMascota}">${m.nombre}</option>
+                        </c:forEach>
+                    </select>
+                </p>
+                <p>
+                    <label>Servicio:</label>
+                    <select name="servicio.idServicio" required>
+                        <c:forEach var="s" items="${servicios}">
+                            <option value="${s.idServicio}">${s.nombre} - S/. ${s.precio}</option>
+                        </c:forEach>
+                    </select>
+                </p>
+                <p>
+                    <label>Fecha y Hora:</label>
+                    <input type="datetime-local" name="fechaInput" required>
+                </p>
+                <p>
+                    <label>Motivo:</label>
+                    <input type="text" name="motivo" required>
+                </p>
+                <button type="submit">Agendar Cita</button>
+            </form>
+        </div>
+
     </section>
 </body>
 </html>
