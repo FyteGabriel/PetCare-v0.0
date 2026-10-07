@@ -15,7 +15,17 @@
     </section>
 
     <section id="registrar-categoria">
-        <%-- Registrar Categoría --%>
+    <h2>Registrar categoría</h2>
+
+    <form action="${pageContext.request.contextPath}/categorias/guardar" method="post">
+        <label for="nombreCategoria">Nombre:</label>
+        <input type="text" id="nombreCategoria" name="nombre" required>
+
+        <label for="descripcionCategoria">Descripción:</label>
+        <input type="text" id="descripcionCategoria" name="descripcion" required>
+
+        <button type="submit">Guardar categoría</button>
+    </form>
     </section>
 
     <section id="registrar-servicio">
