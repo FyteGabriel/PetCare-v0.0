@@ -32,7 +32,6 @@ public class CategoriaService implements ICategoriaService {
     @Override
     public void desactivar(Long id) {
         Categoria categoria = buscar(id);
-
         if (categoria != null) {
             categoria.setActivo(false);
             repository.save(categoria);

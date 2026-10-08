@@ -1,8 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
 <header class="encabezado">
     <a class="marca" href="${pageContext.request.contextPath}/inicio">
-        <span class="marca-icono">+</span>
-        <strong>PetCare</strong>
+        <span aria-hidden="true">+</span>
+        <span><strong>PetCare</strong><small>Gestión veterinaria</small></span>
     </a>
-
-    <a class="boton" href="${pageContext.request.contextPath}/login">Login</a>
+    <a class="boton secundario pequeno" href="${pageContext.request.contextPath}/login">Ingresar</a>
 </header>

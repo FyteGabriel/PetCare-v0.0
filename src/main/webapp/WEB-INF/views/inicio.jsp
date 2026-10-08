@@ -8,44 +8,31 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
 </head>
 <body>
+    <%-- Inicio y navegación común --%>
     <%@ include file="componentes/header.jsp" %>
     <%@ include file="componentes/menu.jsp" %>
 
     <main class="contenedor">
-        <h1>Bienvenido a PetCare</h1>
-        <p>Selecciona un módulo para continuar.</p>
+        <section class="hero">
+            <div>
+                <p>Atención simple para cada mascota</p>
+                <h1>Organiza tu veterinaria desde un solo lugar</h1>
+                <p>Registra clientes, mascotas, servicios y citas con una interfaz clara y fácil de usar.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" href="${pageContext.request.contextPath}/create">Nuevo registro</a>
+                <a class="boton secundario" href="${pageContext.request.contextPath}/dashboard">Ver panel</a>
+            </div>
+        </section>
 
-        <div class="contenido-dos-columnas">
-            <aside class="panel lista-simple">
-                <h2>Acciones</h2>
-                <a href="${pageContext.request.contextPath}/create">Registrar</a>
-                <a href="${pageContext.request.contextPath}/read">Listar</a>
-                <a href="${pageContext.request.contextPath}/update">Actualizar</a>
-                <a href="${pageContext.request.contextPath}/delete">Desactivar</a>
-            </aside>
-
-            <section class="tarjetas">
-                <article class="tarjeta">
-                    <h2>Clientes</h2>
-                    <p>Gestión de clientes.</p>
-                </article>
-                <article class="tarjeta">
-                    <h2>Mascotas</h2>
-                    <p>Gestión de mascotas.</p>
-                </article>
-                <article class="tarjeta">
-                    <h2>Categorías</h2>
-                    <p>Gestión de categorías.</p>
-                </article>
-                <article class="tarjeta">
-                    <h2>Servicios</h2>
-                    <p>Gestión de servicios.</p>
-                </article>
-                <article class="tarjeta">
-                    <h2>Citas</h2>
-                    <p>Gestión de citas.</p>
-                </article>
-            </section>
+        <h2>Módulos del sistema</h2>
+        <div class="rejilla">
+            <article class="panel"><h3>Clientes</h3><p>Datos de contacto, estado y condición VIP.</p><a href="${pageContext.request.contextPath}/read#clientes">Ver clientes →</a></article>
+            <article class="panel"><h3>Mascotas</h3><p>Información de cada mascota y su dueño.</p><a href="${pageContext.request.contextPath}/read#mascotas">Ver mascotas →</a></article>
+            <article class="panel"><h3>Categorías</h3><p>Clasificación sencilla de los servicios.</p><a href="${pageContext.request.contextPath}/read#categorias">Ver categorías →</a></article>
+            <article class="panel"><h3>Servicios</h3><p>Catálogo, precio y categoría de atención.</p><a href="${pageContext.request.contextPath}/read#servicios">Ver servicios →</a></article>
+            <article class="panel"><h3>Citas</h3><p>Agenda y consulta de las próximas atenciones.</p><a href="${pageContext.request.contextPath}/read#citas">Ver citas →</a></article>
+            <article class="panel"><h3>Dashboard</h3><p>Indicadores, atención y cancelación de citas.</p><a href="${pageContext.request.contextPath}/dashboard">Abrir panel →</a></article>
         </div>
     </main>
 

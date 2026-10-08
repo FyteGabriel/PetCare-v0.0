@@ -31,7 +31,6 @@ public class CategoriaController {
         categoria.setNombre(nombre.trim());
         categoria.setDescripcion(descripcion.trim());
         service.guardar(categoria);
-
         redirect.addFlashAttribute("mensaje", "Categoría registrada.");
         return "redirect:/create#registrar-categoria";
     }
@@ -42,7 +41,6 @@ public class CategoriaController {
                              @RequestParam String descripcion,
                              RedirectAttributes redirect) {
         Categoria categoria = service.buscar(id);
-
         if (categoria == null || !datosValidos(nombre, descripcion)) {
             redirect.addFlashAttribute("error", "No se pudo actualizar la categoría.");
             return "redirect:/read";
@@ -51,7 +49,6 @@ public class CategoriaController {
         categoria.setNombre(nombre.trim());
         categoria.setDescripcion(descripcion.trim());
         service.guardar(categoria);
-
         redirect.addFlashAttribute("mensaje", "Categoría actualizada.");
         return "redirect:/read";
     }
