@@ -1,4 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,8 +17,27 @@
     </section>
 
     <section id="desactivar-categoria">
-        <%-- Desactivar Categoría --%>
-    </section>
+    <h2>Desactivar categoría</h2>
+
+    <c:choose>
+        <c:when test="${not empty categoriaEliminar}">
+            <p>¿Deseas desactivar la categoría
+                <strong><c:out value="${categoriaEliminar.nombre}" /></strong>?
+            </p>
+
+            <form action="${pageContext.request.contextPath}/categorias/desactivar" method="post">
+                <input type="hidden" name="id" value="${categoriaEliminar.id}">
+                <button type="submit">Sí, desactivar</button>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <p>Selecciona una categoría desde
+                <a href="${pageContext.request.contextPath}/read">la lista de categorías</a>
+                para desactivarla.
+            </p>
+        </c:otherwise>
+    </c:choose>
+</section>
 
     <section id="desactivar-servicio">
         <%-- Desactivar Servicio --%>
