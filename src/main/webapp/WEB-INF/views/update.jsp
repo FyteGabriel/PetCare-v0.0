@@ -1,4 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,8 +17,29 @@
     </section>
 
     <section id="editar-categoria">
-        <%-- Editar Categoría --%>
-    </section>
+    <h2>Editar categoría</h2>
+
+    <c:choose>
+        <c:when test="${not empty categoriaEditar}">
+            <form action="${pageContext.request.contextPath}/categorias/actualizar" method="post">
+                <input type="hidden" name="id" value="${categoriaEditar.id}">
+
+                <label for="nombreCategoria">Nombre:</label>
+                <input type="text" id="nombreCategoria" name="nombre"
+                       value="<c:out value='${categoriaEditar.nombre}' />" required>
+
+                <label for="descripcionCategoria">Descripción:</label>
+                <input type="text" id="descripcionCategoria" name="descripcion"
+                       value="<c:out value='${categoriaEditar.descripcion}' />" required>
+
+                <button type="submit">Guardar cambios</button>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <p>Selecciona una categoría desde <a href="${pageContext.request.contextPath}/read">la lista de categorías</a> para editarla.</p>
+        </c:otherwise>
+    </c:choose>
+</section>
 
     <section id="editar-servicio">
         <%-- Editar Servicio --%>

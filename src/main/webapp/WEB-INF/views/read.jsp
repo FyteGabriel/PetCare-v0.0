@@ -1,4 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,7 +17,40 @@
     </section>
 
     <section id="listar-categorias">
-        <%-- Listar Categorías --%>
+    <h2>Categorías</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <c:choose>
+                <c:when test="${empty categorias}">
+                    <tr>
+                        <td colspan="4">No hay categorías registradas.</td>
+                    </tr>
+                </c:when>
+                <c:otherwise>
+                    <c:forEach items="${categorias}" var="categoria">
+                        <tr>
+                            <td><c:out value="${categoria.nombre}" /></td>
+                            <td><c:out value="${categoria.descripcion}" /></td>
+                            <td>${categoria.activo ? 'Activa' : 'Inactiva'}</td>
+                            <td>
+                                <a href="${pageContext.request.contextPath}/update?categoriaId=${categoria.id}">Editar</a>
+                                <a href="${pageContext.request.contextPath}/delete?categoriaId=${categoria.id}">Desactivar</a>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                </c:otherwise>
+            </c:choose>
+        </tbody>
+    </table>
     </section>
 
     <section id="listar-servicios">
