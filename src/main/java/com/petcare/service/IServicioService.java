@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface IServicioService {
     List<Servicio> listar();
-    Servicio buscarPorId(Long id);
+    Servicio buscar(Long id);
     Servicio guardar(Servicio servicio);
     void desactivar(Long id);
 }

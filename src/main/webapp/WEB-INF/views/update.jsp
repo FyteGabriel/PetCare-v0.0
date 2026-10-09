@@ -42,12 +42,13 @@
 </section>
 
     <section id="editar-servicio">
-        <c:if test="${not empty servicioEditar}">
-            <form action="${pageContext.request.contextPath}/servicios/guardar" method="post">
+        <h2>Editar Servicio</h2>
+        <c:if test="${not empty servicioEditar}">              <%-- solo si eligió un servicio --%>
+            <form action="${pageContext.request.contextPath}/servicios/actualizar" method="post">
                 <input type="hidden" name="id" value="${servicioEditar.id}">
-                Nombre: <input name="nombre" value="${servicioEditar.nombre}">
-                Precio: <input name="precio" value="${servicioEditar.precio}">
-                <input type="hidden" name="categoria.id" value="${servicioEditar.categoria.id}">
+                <input type="hidden" name="categoriaId" value="${servicioEditar.categoria.id}">
+                Nombre: <input name="nombre" value="${servicioEditar.nombre}" required>
+                Precio: <input name="precio" value="${servicioEditar.precio}" required>
                 <button>Actualizar</button>
             </form>
         </c:if>

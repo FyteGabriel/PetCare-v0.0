@@ -53,32 +53,32 @@
     </table>
     </section>
 
-    <section id="listar-servicios">
-        <h2>Servicios</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Precio</th>
-                    <th>Categoría</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <c:forEach var="s" items="${servicios}">
-                <tr>
-                    <td>${s.nombre}</td>
-                    <td>${s.precio}</td>
-                    <td>${s.categoria.nombre}</td>
-                    <td>
-                        <a href="${pageContext.request.contextPath}/update?servicioId=${s.id}">Editar</a>
-                        <a href="${pageContext.request.contextPath}/delete?servicioId=${s.id}">Desactivar</a>
-                    </td>
-                </tr>
-            </c:forEach>
-        </table>
-    </section>
+   <section id="servicios">
+       <h2>Servicios</h2>
+       <table>
+           <thead>
+               <tr>
+                   <th>Nombre</th>
+                   <th>Precio</th>
+                   <th>Categoría</th>
+                   <th>Acciones</th>
+               </tr>
+           </thead>
+           <c:forEach var="s" items="${servicios}">           <%-- una fila por servicio --%>
+               <c:if test="${s.activo}">                      <%-- oculta los desactivados --%>
+                   <tr>
+                       <td>${s.nombre}</td>
+                       <td>${s.precio}</td>
+                       <td>${s.categoria.nombre}</td>
+                       <td>
+                           <a href="${pageContext.request.contextPath}/update?servicioId=${s.id}">Editar</a>
+                           <a href="${pageContext.request.contextPath}/delete?servicioId=${s.id}">Desactivar</a>
+                       </td>
+                   </tr>
+               </c:if>
+           </c:forEach>
+       </table>
+   </section>
 
     <section id="listar-citas">
         <%-- Listar Citas --%>

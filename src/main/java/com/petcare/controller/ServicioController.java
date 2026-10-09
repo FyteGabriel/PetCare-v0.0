@@ -1,27 +1,51 @@
 package com.petcare.controller;
 
 import com.petcare.model.Servicio;
+import com.petcare.service.ICategoriaService;
 import com.petcare.service.IServicioService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-@Controller                       // esta clase recibe peticiones web
-@RequestMapping("/servicios")     // todas las rutas empiezan con /servicios
+@Controller                                   // recibe peticiones web
+@RequestMapping("/servicios")                 // rutas que empiezan con /servicios
 public class ServicioController {
 
-    @Autowired                    // Spring conecta el service solo
-    private IServicioService service;
+    private final IServicioService service;               // lógica de servicios
+    private final ICategoriaService categoriaService;     // para buscar la categoría
 
-    @PostMapping("/guardar")      // recibe el formulario de crear o editar
-    public String guardar(Servicio servicio) {
-        service.guardar(servicio);        // guarda en la base de datos
-        return "redirect:/read";          // vuelve a la lista
+    public ServicioController(IServicioService service, ICategoriaService categoriaService) {
+        this.service = service;
+        this.categoriaService = categoriaService;
     }
 
-    @PostMapping("/desactivar")   // recibe el botón desactivar
-    public String desactivar(Long id) {
-        service.desactivar(id);           // pone activo = false
+    @PostMapping("/guardar")                              // CREAR
+    public String guardar(@RequestParam String nombre,
+                          @RequestParam Double precio,
+                          @RequestParam Long categoriaId) {
+        Servicio s = new Servicio();                      // servicio nuevo
+        s.setNombre(nombre);                              // le pone los datos
+        s.setPrecio(precio);
+        s.setCategoria(categoriaService.buscar(categoriaId));
+        service.guardar(s);                               // lo guarda en la base de datos
+        return "redirect:/create#registrar-servicio";     // vuelve al formulario
+    }
+
+    @PostMapping("/actualizar")                           // EDITAR
+    public String actualizar(@RequestParam Long id,
+                             @RequestParam String nombre,
+                             @RequestParam Double precio,
+                             @RequestParam Long categoriaId) {
+        Servicio s = service.buscar(id);                  // trae el servicio existente
+        s.setNombre(nombre);                              // cambia los datos
+        s.setPrecio(precio);
+        s.setCategoria(categoriaService.buscar(categoriaId));
+        service.guardar(s);                               // guarda los cambios
+        return "redirect:/read";                          // vuelve a la lista
+    }
+
+    @PostMapping("/desactivar")                           // DESACTIVAR
+    public String desactivar(@RequestParam Long id) {
+        service.desactivar(id);                           // pone activo = false
         return "redirect:/read";
     }
 }
