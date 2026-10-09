@@ -35,7 +35,6 @@
            Nombre: <input name="nombre" required>
            Precio: <input name="precio" required>
            Categoría:
-           <p>Categorías encontradas: ${categorias.size()}</p>
            <select name="categoriaId">
                <c:forEach var="c" items="${categorias}">
                    <c:if test="${c.activo}">
