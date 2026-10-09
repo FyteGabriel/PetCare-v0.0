@@ -41,11 +41,12 @@
 
    <section id="desactivar-servicio">
        <h2>Desactivar Servicio</h2>
-       <c:if test="${not empty servicioEliminar}">            <%-- servicioEliminar lo manda InicioController --%>
+       <c:if test="${not empty servicioEliminar}">
            <p>¿Deseas desactivar <b>${servicioEliminar.nombre}</b>?</p>
            <form action="${pageContext.request.contextPath}/servicios/desactivar" method="post">
                <input type="hidden" name="id" value="${servicioEliminar.id}">
                <button>Sí, desactivar</button>
+               <a href="${pageContext.request.contextPath}/read">Cancelar</a>
            </form>
        </c:if>
    </section>

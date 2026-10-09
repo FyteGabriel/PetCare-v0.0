@@ -29,23 +29,24 @@
     </form>
     </section>
 
-   <section id="registrar-servicio">
-       <h2>Registrar Servicio</h2>
-       <form action="${pageContext.request.contextPath}/servicios/guardar" method="post">
-           Nombre: <input name="nombre" required>
-           Precio: <input name="precio" required>
-           Categoría:
-           <select name="categoriaId">
-               <c:forEach var="c" items="${categorias}">
-                   <c:if test="${c.activo}">
-                       <option value="${c.id}">${c.nombre}</option>
-                   </c:if>
-               </c:forEach>
-           </select>
-           <button>Guardar</button>
-       </form>
-   </section>
-
+<section id="registrar-servicio">
+    <h2>Registrar Servicio</h2>
+    <c:if test="${not empty mensaje}"><p>${mensaje}</p></c:if>
+    <c:if test="${not empty error}"><p>${error}</p></c:if>
+    <form action="${pageContext.request.contextPath}/servicios/guardar" method="post">
+        Nombre: <input name="nombre" required>
+        Precio: <input name="precio" required>
+        Categoría:
+        <select name="categoriaId">
+            <c:forEach var="c" items="${categorias}">
+                <c:if test="${c.activo}">
+                    <option value="${c.id}">${c.nombre}</option>
+                </c:if>
+            </c:forEach>
+        </select>
+        <button>Guardar</button>
+    </form>
+</section>
     <section id="agendar-cita">
         <%-- Agendar Cita --%>
     </section>
