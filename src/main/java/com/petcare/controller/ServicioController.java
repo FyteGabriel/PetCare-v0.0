@@ -4,55 +4,24 @@ import com.petcare.model.Servicio;
 import com.petcare.service.IServicioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
-@RequestMapping("/servicios")
+@Controller                       // esta clase recibe peticiones web
+@RequestMapping("/servicios")     // todas las rutas empiezan con /servicios
 public class ServicioController {
 
-    @Autowired
-    private IServicioService servicioService;
+    @Autowired                    // Spring conecta el service solo
+    private IServicioService service;
 
-    @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("servicios", servicioService.listar());
-        return "read";
+    @PostMapping("/guardar")      // recibe el formulario de crear o editar
+    public String guardar(Servicio servicio) {
+        service.guardar(servicio);        // guarda en la base de datos
+        return "redirect:/read";          // vuelve a la lista
     }
 
-    @GetMapping("/nuevo")
-    public String nuevo(Model model) {
-        model.addAttribute("servicio", new Servicio());
-        return "create";
-    }
-
-    @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Servicio servicio) {
-        servicioService.guardar(servicio);
-        return "redirect:/servicios";
-    }
-
-    @GetMapping("/editar/{id}")
-    public String editar(@PathVariable Long id, Model model) {
-        model.addAttribute("servicio", servicioService.buscarPorId(id));
-        return "update";
-    }
-
-    @PostMapping("/actualizar")
-    public String actualizar(@ModelAttribute Servicio servicio) {
-        servicioService.guardar(servicio);
-        return "redirect:/servicios";
-    }
-
-    @GetMapping("/desactivar/{id}")
-    public String confirmarDesactivar(@PathVariable Long id, Model model) {
-        model.addAttribute("servicio", servicioService.buscarPorId(id));
-        return "delete";
-    }
-
-    @PostMapping("/desactivar")
-    public String desactivar(@RequestParam Long id) {
-        servicioService.desactivar(id);
-        return "redirect:/servicios";
+    @PostMapping("/desactivar")   // recibe el botón desactivar
+    public String desactivar(Long id) {
+        service.desactivar(id);           // pone activo = false
+        return "redirect:/read";
     }
 }

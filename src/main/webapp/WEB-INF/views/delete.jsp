@@ -40,7 +40,13 @@
 </section>
 
     <section id="desactivar-servicio">
-        <%-- Desactivar Servicio --%>
+        <c:if test="${not empty servicioEditar}">
+            <form action="${pageContext.request.contextPath}/servicios/desactivar" method="post">
+                <input type="hidden" name="id" value="${servicioEditar.id}">
+                ¿Desactivar ${servicioEditar.nombre}?
+                <button>Sí</button>
+            </form>
+        </c:if>
     </section>
 
     <section id="cancelar-cita">
