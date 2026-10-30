@@ -2,28 +2,50 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PetCare - Ingresar</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
-</head>
-<body class="pagina-login">
-    <%-- Interfaz de acceso simple, sin autenticación real --%>
-    <main class="login panel">
-        <a class="marca" href="${pageContext.request.contextPath}/inicio"><span aria-hidden="true">+</span><strong>PetCare</strong></a>
-        <h1>Inicia sesión</h1>
-        <p>Acceso de demostración al panel veterinario.</p>
-        <c:if test="${not empty error}"><p class="mensaje error"><c:out value="${error}"/></p></c:if>
-        <form action="${pageContext.request.contextPath}/login" method="post">
-            <label for="correo">Correo electrónico</label>
-            <input id="correo" name="correo" type="email" placeholder="nombre@correo.com" required>
-            <label for="clave">Contraseña</label>
-            <input id="clave" name="clave" type="password" placeholder="Tu contraseña" required>
-            <label><input name="recordar" type="checkbox"> Recordarme</label>
-            <button class="boton" type="submit">Ingresar</button>
-        </form>
-        <a href="${pageContext.request.contextPath}/inicio">← Volver al inicio</a>
-    </main>
-</body>
+    <head>
+        <title>Login · PetCare</title>
+        <%@ include file="componentes/head.jsp" %>
+    </head>
+    <body>
+        <%@ include file="componentes/header.jsp" %>
+        <%@ include file="componentes/menu.jsp" %>
+        <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+        <main class="container py-4" id="contenido">
+            <h1 class="h3 mb-4">Iniciar sesión</h1>
+            <%@ include file="componentes/mensajes.jsp" %>
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-4 panel">
+                    <p class="small text-secondary">
+                        Accede como administrador o cliente para probar cada vista.
+                    </p>
+                    <form action="${pageContext.request.contextPath}/login" method="post">
+                        <label class="form-label" for="login-usuario">Usuario</label>
+                        <input
+                            class="form-control mb-3"
+                            type="text"
+                            id="login-usuario"
+                            name="usuario"
+                            required
+                            autocomplete="username"
+                        >
+                        <label class="form-label" for="login-clave">Contraseña</label>
+                        <input
+                            class="form-control mb-3"
+                            type="password"
+                            id="login-clave"
+                            name="clave"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button class="btn btn-primary" type="submit">Ingresar</button>
+                    </form>
+                    <div class="small text-secondary mt-3">
+                        <p class="mb-1">Administrador: <strong>admin / admin</strong></p>
+                        <p>Cliente: <strong>cliente / cliente</strong></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <%@ include file="componentes/footer.jsp" %>
+    </body>
 </html>

@@ -3,11 +3,13 @@ package com.petcare;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_verificacion?connectionTimeZone=America/Lima",
+            "petcare.datos-ejemplo.enabled=false"
+        })
 class PetCareApplicationTests {
 
     @Test
-    void contextLoads() {
-    }
+    void contextLoads() {}
 }
-

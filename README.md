@@ -1,30 +1,15 @@
 # PetCare
 
-Aplicación académica sencilla para gestionar una veterinaria con Java 17, Spring Boot, Spring MVC, Spring Data JPA, H2 y JSP.
+Java 17, Spring Boot, JdbcTemplate, MySQL de XAMPP y JSP.
 
-## Funciones
+1. Iniciar solamente MySQL desde XAMPP. Apache no es necesario.
+2. Abrir este directorio como proyecto Maven en IntelliJ y seleccionar el JDK 17.
+3. Ejecutar `scripts/crear-base.sql` en MySQL. Copiar `config/local.properties.example` a `config/local.properties` y configurar el usuario y la clave de MySQL de tu equipo.
+4. Ejecutar `PetCareApplication` con el directorio de trabajo en la raíz del proyecto. También se puede ejecutar `spring-boot:run` desde Maven en IntelliJ.
+5. Abrir http://localhost:8080. La primera pantalla es el login.
 
-- Clientes: registrar, listar, editar, marcar como VIP y desactivar.
-- Mascotas: CRUD básico y relación con su dueño.
-- Categorías: CRUD básico.
-- Servicios: CRUD básico, precio y relación con categoría.
-- Citas: agendar, listar, atender y cancelar.
-- Dashboard: indicadores y control rápido de citas.
-- Páginas comunes: inicio, login de demostración, publicidad y contacto.
+Usuarios de demostración: `admin / admin` para gestión completa y `cliente / cliente` para consultar servicios, mascotas y citas del cliente ficticio Ana Pérez (`ana@example.test`). El portal del cliente es de consulta.
 
-## Interfaces compartidas
+Maven utiliza `.m2-repository` dentro del proyecto para evitar rutas sin permiso. Esa caché y la clave local están excluidas de Git y de la entrega.
 
-- `create.jsp`: todos los registros.
-- `read.jsp`: todos los listados.
-- `update.jsp`: todas las actualizaciones y atención de citas.
-- `delete.jsp`: todas las desactivaciones y cancelaciones.
-
-La lógica Java permanece separada por módulo en `controller`, `service`, `repository` y `model`.
-
-## Ejecutar
-
-1. Configurar JDK 17.
-2. Ejecutar `PetCareApplication.java` desde IntelliJ, o usar `mvnw.cmd spring-boot:run`.
-3. Abrir `http://localhost:8080`.
-
-La base de datos H2 funciona en memoria, por lo que los datos se reinician al detener la aplicación.
+Para compilar y comprobar: `mvnw.cmd clean verify`. Las pruebas usan exclusivamente `petcare_verificacion`; la aplicación usa `petcare`. Ambas bases deben estar accesibles para el usuario configurado.

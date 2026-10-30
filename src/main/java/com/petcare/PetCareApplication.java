@@ -10,4 +10,3 @@ public class PetCareApplication {
         SpringApplication.run(PetCareApplication.class, args);
     }
 }
-

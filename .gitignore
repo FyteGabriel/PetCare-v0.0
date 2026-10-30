@@ -23,7 +23,13 @@ target/
 .vscode/
 
 ### Local data ###
+.m2-codex/
 *.log
 *.mv.db
 *.trace.db
 
+
+# Credenciales de esta instalación
+config/local.properties
+
+.m2-repository/
