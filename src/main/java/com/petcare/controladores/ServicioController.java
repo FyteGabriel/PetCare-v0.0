@@ -47,7 +47,6 @@ public class ServicioController {
     @PostMapping("/guardar")
     public String guardar(
             @RequestParam String nombre,
-            @RequestParam String descripcion,
             @RequestParam BigDecimal precio,
             @RequestParam Long categoriaId,
             RedirectAttributes redirect) {
@@ -55,7 +54,6 @@ public class ServicioController {
 
         Servicio servicio = new Servicio();
         servicio.setNombre(nombre);
-        servicio.setDescripcion(descripcion);
         servicio.setPrecio(precio);
         servicio.setCategoria(categoria);
         catalogoService.guardar(servicio);
@@ -67,7 +65,6 @@ public class ServicioController {
     public String actualizar(
             @RequestParam Long id,
             @RequestParam String nombre,
-            @RequestParam String descripcion,
             @RequestParam BigDecimal precio,
             @RequestParam Long categoriaId,
             RedirectAttributes redirect) {
@@ -76,7 +73,6 @@ public class ServicioController {
         Categoria categoria = categoriaService.buscar(categoriaId);
 
         servicio.setNombre(nombre);
-        servicio.setDescripcion(descripcion);
         servicio.setPrecio(precio);
         servicio.setCategoria(categoria);
         catalogoService.guardar(servicio);

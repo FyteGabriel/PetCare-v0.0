@@ -19,5 +19,5 @@ public interface CitaDAO {
 
     int atender(Long id, String diagnostico, java.time.LocalDateTime momento);
 
-    int cancelar(Long id, java.time.LocalDateTime momento);
+    int cancelar(Long id);
 }

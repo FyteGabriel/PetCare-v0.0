@@ -25,7 +25,9 @@ public class AccesoWeb implements WebMvcConfigurer {
                                         session == null
                                                 ? null
                                                 : (String) session.getAttribute("rol");
-                                String ruta = request.getRequestURI().substring(request.getContextPath().length());
+                                String ruta =
+                                        request.getRequestURI()
+                                                .substring(request.getContextPath().length());
                                 if (rol == null) {
                                     response.sendRedirect(request.getContextPath() + "/login");
                                     return false;

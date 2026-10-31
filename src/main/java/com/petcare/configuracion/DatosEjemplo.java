@@ -1,15 +1,7 @@
 package com.petcare.configuracion;
 
-import com.petcare.interfaces.CategoriaDAO;
-import com.petcare.interfaces.CitaDAO;
-import com.petcare.interfaces.ClienteDAO;
-import com.petcare.interfaces.MascotaDAO;
-import com.petcare.interfaces.ServicioDAO;
-import com.petcare.modelos.Categoria;
-import com.petcare.modelos.Cita;
-import com.petcare.modelos.Cliente;
-import com.petcare.modelos.Mascota;
-import com.petcare.modelos.Servicio;
+import com.petcare.interfaces.*;
+import com.petcare.modelos.*;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -18,8 +10,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -63,210 +53,74 @@ public class DatosEjemplo implements ApplicationRunner {
                         + citas.contar()
                 > 0) return;
         LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
-        var ana =
-                cliente(
-                        "Ana",
-                        "Pérez",
-                        "999111222",
-                        "ana@example.test",
-                        true,
-                        true,
-                        hoy.minusDays(6));
-        var bruno =
-                cliente(
-                        "Bruno",
-                        "Rojas",
-                        "999222333",
-                        "bruno@example.test",
-                        false,
-                        true,
-                        hoy.minusDays(4));
-        var carla =
-                cliente(
-                        "Carla",
-                        "Torres",
-                        "999333444",
-                        "carla@example.test",
-                        true,
-                        true,
-                        hoy.minusDays(2));
-        var diego =
-                cliente(
-                        "Diego",
-                        "López",
-                        "999444555",
-                        "diego@example.test",
-                        false,
-                        false,
-                        hoy.minusDays(1));
-        var elena =
-                cliente("Elena", "Mendoza", "987654321", "elena@example.test", false, true, hoy);
-        var consulta = categoria("Consultas", "Evaluación veterinaria general");
-        var vacuna = categoria("Vacunación", "Prevención y control de vacunas");
-        var higiene = categoria("Higiene", "Baño y cuidado básico");
-        var prevencion = categoria("Prevención", "Control de parásitos");
-        var dental = categoria("Odontología", "Revisión y cuidado de dientes");
-        var control =
-                servicio(
-                        "Consulta general", "Evaluación general de la mascota", "100.00", consulta);
-        var inmunizacion = servicio("Vacuna anual", "Control y vacuna anual", "80.00", vacuna);
-        var bano = servicio("Baño y limpieza", "Baño básico y limpieza", "60.00", higiene);
-        var desparasitacion =
-                servicio("Desparasitación", "Control antiparasitario", "50.00", prevencion);
-        var revision =
-                servicio("Revisión dental", "Evaluación preventiva de dientes", "120.00", dental);
-        var luna = mascota("Luna", "Gato", "Mestizo", hoy.minusYears(3), ana, true);
-        var max = mascota("Max", "Perro", "Labrador", hoy.minusYears(4), bruno, true);
-        var milo = mascota("Milo", "Gato", "Siamés", hoy.minusYears(2), carla, true);
-        var kira = mascota("Kira", "Perro", "Mestizo", hoy.minusYears(5), diego, false);
-        var coco = mascota("Coco", "Perro", "Mestizo", hoy.minusYears(2), elena, true);
-
-        cita(
-                hoy.minusDays(1),
-                "11:00",
-                "Control preventivo",
-                "PROGRAMADA",
-                "",
-                luna,
-                control,
-                true,
-                "100.00",
-                hoy.minusDays(2));
-        cita(
-                hoy,
-                "10:00",
-                "Vacunación anual",
-                "ATENDIDA",
-                "Evaluación completada y vacuna aplicada.",
-                max,
-                inmunizacion,
-                false,
-                "80.00",
-                hoy);
-        cita(
-                hoy.minusDays(3),
-                "09:00",
-                "Cuidado de higiene",
-                "ATENDIDA",
-                "Limpieza y revisión de piel realizadas.",
-                milo,
-                bano,
-                true,
-                "60.00",
-                hoy.minusDays(4));
-        cita(
-                hoy.minusDays(1),
-                "15:00",
-                "Control antiparasitario",
-                "CANCELADA",
-                "",
-                kira,
-                desparasitacion,
-                false,
-                "50.00",
-                hoy.minusDays(2));
-        cita(
-                hoy.plusDays(2),
-                "15:30",
-                "Revisión dental inicial",
-                "PROGRAMADA",
-                "",
-                coco,
-                revision,
-                false,
-                "120.00",
-                hoy.minusDays(1));
+        String[] nombre = {
+            "Ana Pérez", "Bruno Rojas", "Carla Torres", "Diego López", "Elena Mendoza"
+        };
+        String[] correos = {
+            "ana@example.test",
+            "bruno@example.test",
+            "carla@example.test",
+            "diego@example.test",
+            "elena@example.test"
+        };
+        String[] animales = {"Luna", "Max", "Nala", "Kira", "Coco"};
+        String[] categoriasNombres = {
+            "Consulta", "Vacunas", "Higiene", "Prevención", "Odontología"
+        };
+        String[] serviciosNombres = {
+            "Consulta general",
+            "Vacuna anual",
+            "Baño y limpieza",
+            "Desparasitación",
+            "Revisión dental"
+        };
+        String[] precios = {"100.00", "80.00", "60.00", "50.00", "120.00"};
+        String[] estados = {"PROGRAMADA", "ATENDIDA", "ATENDIDA", "CANCELADA", "PROGRAMADA"};
+        int[] dias = {-1, 0, -2, -1, 2};
+        for (int i = 0; i < 5; i++) {
+            Cliente cliente =
+                    clientes.guardar(
+                            new Cliente(
+                                    null,
+                                    nombre[i],
+                                    "99911122" + i,
+                                    correos[i],
+                                    i == 0 || i == 2,
+                                    i != 3));
+            Categoria categoria =
+                    categorias.guardar(new Categoria(null, categoriasNombres[i], true));
+            Servicio servicio =
+                    servicios.guardar(
+                            new Servicio(
+                                    null,
+                                    serviciosNombres[i],
+                                    new BigDecimal(precios[i]),
+                                    true,
+                                    categoria));
+            Mascota mascota =
+                    mascotas.guardar(
+                            new Mascota(
+                                    null,
+                                    animales[i],
+                                    i % 2 == 0 ? "Gato" : "Perro",
+                                    i != 3,
+                                    cliente));
+            BigDecimal monto = servicio.getPrecio();
+            if (cliente.isVip()) monto = monto.multiply(new BigDecimal("0.85"));
+            else if (hoy.plusDays(dias[i]).getDayOfWeek().getValue() >= 6)
+                monto = monto.multiply(new BigDecimal("0.90"));
+            citas.guardar(
+                    new Cita(
+                            null,
+                            hoy.plusDays(dias[i]),
+                            (10 + i) + ":00",
+                            "Control de " + animales[i],
+                            estados[i],
+                            mascota,
+                            servicio,
+                            "ATENDIDA".equals(estados[i]) ? "Control general realizado." : "",
+                            monto));
+        }
         cargados = true;
-    }
-
-    private Cliente cliente(
-            String nombre,
-            String apellidos,
-            String telefono,
-            String correo,
-            boolean vip,
-            boolean activo,
-            LocalDate fecha) {
-        Cliente c = new Cliente();
-        c.setNombre(nombre);
-        c.setApellidos(apellidos);
-        c.setTelefono(telefono);
-        c.setCorreo(correo);
-        c.setVip(vip);
-        c.setActivo(activo);
-        c.setFechaRegistro(fecha);
-        return clientes.guardar(c);
-    }
-
-    private Categoria categoria(String nombre, String descripcion) {
-        Categoria c = new Categoria();
-        c.setNombre(nombre);
-        c.setDescripcion(descripcion);
-        return categorias.guardar(c);
-    }
-
-    private Servicio servicio(
-            String nombre, String descripcion, String precio, Categoria categoria) {
-        Servicio s = new Servicio();
-        s.setNombre(nombre);
-        s.setDescripcion(descripcion);
-        s.setPrecio(new BigDecimal(precio));
-        s.setCategoria(categoria);
-        return servicios.guardar(s);
-    }
-
-    private Mascota mascota(
-            String nombre,
-            String especie,
-            String raza,
-            LocalDate nacimiento,
-            Cliente cliente,
-            boolean activo) {
-        Mascota m = new Mascota();
-        m.setNombre(nombre);
-        m.setEspecie(especie);
-        m.setRaza(raza);
-        m.setFechaNacimiento(nacimiento);
-        m.setCliente(cliente);
-        m.setActivo(activo);
-        return mascotas.guardar(m);
-    }
-
-    private void cita(
-            LocalDate fecha,
-            String hora,
-            String motivo,
-            String estado,
-            String diagnostico,
-            Mascota mascota,
-            Servicio servicio,
-            boolean vip,
-            String precio,
-            LocalDate registro) {
-        boolean finde =
-                fecha.getDayOfWeek() == DayOfWeek.SATURDAY
-                        || fecha.getDayOfWeek() == DayOfWeek.SUNDAY;
-        BigDecimal descuento =
-                vip ? new BigDecimal("15") : finde ? new BigDecimal("10") : BigDecimal.ZERO;
-        BigDecimal monto =
-                new BigDecimal(precio)
-                        .multiply(BigDecimal.ONE.subtract(descuento.movePointLeft(2)))
-                        .setScale(2, RoundingMode.HALF_UP);
-        Cita c = new Cita();
-        c.setFecha(fecha);
-        c.setHora(hora);
-        c.setMotivo(motivo);
-        c.setEstado(estado);
-        c.setDiagnostico(diagnostico);
-        c.setMascota(mascota);
-        c.setServicio(servicio);
-        c.setDescuentoPct(descuento);
-        c.setMontoFinal(monto);
-        c.setFechaRegistro(registro);
-        if ("ATENDIDA".equals(estado))
-            c.setFechaAtencion(fecha.atTime(java.time.LocalTime.parse(hora)).plusMinutes(30));
-        if ("CANCELADA".equals(estado))
-            c.setFechaCancelacion(fecha.atTime(java.time.LocalTime.parse(hora)).minusHours(1));
-        citas.guardar(c);
     }
 }

@@ -3,15 +3,13 @@ package com.petcare.modelos;
 public class Categoria {
     private Long id;
     private String nombre;
-    private String descripcion;
     private boolean activo = true;
 
     public Categoria() {}
 
-    public Categoria(Long id, String nombre, String descripcion, boolean activo) {
+    public Categoria(Long id, String nombre, boolean activo) {
         this.id = id;
         this.nombre = nombre;
-        this.descripcion = descripcion;
         this.activo = activo;
     }
 
@@ -29,14 +27,6 @@ public class Categoria {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
     }
 
     public boolean isActivo() {

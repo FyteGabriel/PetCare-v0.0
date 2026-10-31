@@ -1,8 +1,5 @@
 package com.petcare.modelos;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
-
 public class Cliente {
     private Long id;
     private String nombre;
@@ -10,28 +7,17 @@ public class Cliente {
     private String correo;
     private boolean vip;
     private boolean activo = true;
-    private String apellidos;
-    private LocalDate fechaRegistro = LocalDate.now(ZoneId.of("America/Lima"));
 
     public Cliente() {}
 
     public Cliente(
-            Long id,
-            String nombre,
-            String telefono,
-            String correo,
-            boolean vip,
-            boolean activo,
-            String apellidos,
-            LocalDate fechaRegistro) {
+            Long id, String nombre, String telefono, String correo, boolean vip, boolean activo) {
         this.id = id;
         this.nombre = nombre;
         this.telefono = telefono;
         this.correo = correo;
         this.vip = vip;
         this.activo = activo;
-        this.apellidos = apellidos;
-        this.fechaRegistro = fechaRegistro;
     }
 
     public Long getId() {
@@ -80,21 +66,5 @@ public class Cliente {
 
     public void setActivo(boolean activo) {
         this.activo = activo;
-    }
-
-    public String getApellidos() {
-        return apellidos;
-    }
-
-    public void setApellidos(String apellidos) {
-        this.apellidos = apellidos;
-    }
-
-    public LocalDate getFechaRegistro() {
-        return fechaRegistro;
-    }
-
-    public void setFechaRegistro(LocalDate fechaRegistro) {
-        this.fechaRegistro = fechaRegistro;
     }
 }

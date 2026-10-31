@@ -45,21 +45,14 @@ public class MascotaController {
     @PostMapping("/guardar")
     public String guardar(
             @RequestParam String nombre,
-            @RequestParam
-                    @org.springframework.format.annotation.DateTimeFormat(
-                            iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
-                    java.time.LocalDate fechaNacimiento,
             @RequestParam String especie,
-            @RequestParam String raza,
             @RequestParam Long clienteId,
             RedirectAttributes redirect) {
         Cliente cliente = clienteService.buscar(clienteId);
 
         Mascota mascota = new Mascota();
         mascota.setNombre(nombre);
-        mascota.setFechaNacimiento(fechaNacimiento);
         mascota.setEspecie(especie);
-        mascota.setRaza(raza);
         mascota.setCliente(cliente);
         mascotaService.guardar(mascota);
         redirect.addFlashAttribute("mensaje", "Mascota registrada.");
@@ -70,12 +63,7 @@ public class MascotaController {
     public String actualizar(
             @RequestParam Long id,
             @RequestParam String nombre,
-            @RequestParam
-                    @org.springframework.format.annotation.DateTimeFormat(
-                            iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
-                    java.time.LocalDate fechaNacimiento,
             @RequestParam String especie,
-            @RequestParam String raza,
             @RequestParam Long clienteId,
             RedirectAttributes redirect) {
         Mascota mascota = mascotaService.buscar(id);
@@ -83,9 +71,7 @@ public class MascotaController {
         Cliente cliente = clienteService.buscar(clienteId);
 
         mascota.setNombre(nombre);
-        mascota.setFechaNacimiento(fechaNacimiento);
         mascota.setEspecie(especie);
-        mascota.setRaza(raza);
         mascota.setCliente(cliente);
         mascotaService.guardar(mascota);
         redirect.addFlashAttribute("mensaje", "Mascota actualizada.");

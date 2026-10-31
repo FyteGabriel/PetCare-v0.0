@@ -8,23 +8,16 @@ public class Servicio {
     private BigDecimal precio;
     private boolean activo = true;
     private Categoria categoria;
-    private String descripcion;
 
     public Servicio() {}
 
     public Servicio(
-            Long id,
-            String nombre,
-            BigDecimal precio,
-            boolean activo,
-            Categoria categoria,
-            String descripcion) {
+            Long id, String nombre, BigDecimal precio, boolean activo, Categoria categoria) {
         this.id = id;
         this.nombre = nombre;
         this.precio = precio;
         this.activo = activo;
         this.categoria = categoria;
-        this.descripcion = descripcion;
     }
 
     public Long getId() {
@@ -65,13 +58,5 @@ public class Servicio {
 
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
     }
 }

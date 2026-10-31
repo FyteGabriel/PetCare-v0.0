@@ -1,33 +1,20 @@
 package com.petcare.modelos;
 
-import java.time.LocalDate;
-
 public class Mascota {
     private Long id;
     private String nombre;
     private String especie;
-    private String raza;
     private boolean activo = true;
     private Cliente cliente;
-    private LocalDate fechaNacimiento;
 
     public Mascota() {}
 
-    public Mascota(
-            Long id,
-            String nombre,
-            String especie,
-            String raza,
-            boolean activo,
-            Cliente cliente,
-            LocalDate fechaNacimiento) {
+    public Mascota(Long id, String nombre, String especie, boolean activo, Cliente cliente) {
         this.id = id;
         this.nombre = nombre;
         this.especie = especie;
-        this.raza = raza;
         this.activo = activo;
         this.cliente = cliente;
-        this.fechaNacimiento = fechaNacimiento;
     }
 
     public Long getId() {
@@ -54,14 +41,6 @@ public class Mascota {
         this.especie = especie;
     }
 
-    public String getRaza() {
-        return raza;
-    }
-
-    public void setRaza(String raza) {
-        this.raza = raza;
-    }
-
     public boolean isActivo() {
         return activo;
     }
@@ -76,13 +55,5 @@ public class Mascota {
 
     public void setCliente(Cliente cliente) {
         this.cliente = cliente;
-    }
-
-    public LocalDate getFechaNacimiento() {
-        return fechaNacimiento;
-    }
-
-    public void setFechaNacimiento(LocalDate fechaNacimiento) {
-        this.fechaNacimiento = fechaNacimiento;
     }
 }

@@ -3,5 +3,5 @@
 CREATE DATABASE IF NOT EXISTS petcare
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE DATABASE IF NOT EXISTS petcare_verificacion
+CREATE DATABASE IF NOT EXISTS petcare_simple_verificacion
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

@@ -8,7 +8,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -20,8 +19,11 @@ public class ServicioRepository implements ServicioDAO {
     private static final String CONSULTA =
             """
 SELECT t.*,
-       c.id AS categoria_id, c.nombre AS categoria_nombre, c.descripcion AS categoria_descripcion, c.activo AS categoria_activo
-FROM servicios t JOIN categorias c ON c.id = t.categoria_id
+       k.id AS k_id,
+       k.nombre AS k_nombre,
+       k.activo AS k_activo
+FROM servicios t
+JOIN categorias k ON k.id = t.categoria_id
 """;
 
     public ServicioRepository(JdbcTemplate jdbc) {
@@ -36,40 +38,37 @@ FROM servicios t JOIN categorias c ON c.id = t.categoria_id
     @Override
     public Servicio buscar(Long id) {
         if (id == null) return null;
-        List<Servicio> registros = jdbc.query(CONSULTA + " WHERE t.id = ?", this::mapear, id);
-        if (registros.isEmpty()) return null;
-        return registros.get(0);
+        List<Servicio> lista = jdbc.query(CONSULTA + " WHERE t.id = ?", this::mapear, id);
+        return lista.isEmpty() ? null : lista.get(0);
     }
 
     @Override
     public Servicio guardar(Servicio objeto) {
         if (objeto.getId() == null) {
-            String sql =
-                    "INSERT INTO servicios (nombre, precio, activo, categoria_id, descripcion)"
-                            + " VALUES (?, ?, ?, ?, ?)";
             GeneratedKeyHolder clave = new GeneratedKeyHolder();
             jdbc.update(
                     conexion -> {
-                        PreparedStatement sentencia =
-                                conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+                        var sentencia =
+                                conexion.prepareStatement(
+                                        "INSERT INTO servicios (nombre, precio, activo,"
+                                            + " categoria_id) VALUES (?, ?, ?, ?)",
+                                        Statement.RETURN_GENERATED_KEYS);
                         sentencia.setObject(1, objeto.getNombre());
                         sentencia.setObject(2, objeto.getPrecio());
                         sentencia.setObject(3, objeto.isActivo());
                         sentencia.setObject(4, objeto.getCategoria().getId());
-                        sentencia.setObject(5, objeto.getDescripcion());
                         return sentencia;
                     },
                     clave);
             objeto.setId(clave.getKey().longValue());
         } else {
             jdbc.update(
-                    "UPDATE servicios SET nombre = ?, precio = ?, activo = ?, categoria_id = ?,"
-                            + " descripcion = ? WHERE id = ?",
+                    "UPDATE servicios SET nombre = ?, precio = ?, activo = ?, categoria_id = ?"
+                        + " WHERE id = ?",
                     objeto.getNombre(),
                     objeto.getPrecio(),
                     objeto.isActivo(),
                     objeto.getCategoria().getId(),
-                    objeto.getDescripcion(),
                     objeto.getId());
         }
         return objeto;
@@ -89,16 +88,12 @@ FROM servicios t JOIN categorias c ON c.id = t.categoria_id
     private Servicio mapear(ResultSet rs, int fila) throws SQLException {
         Categoria categoria =
                 new Categoria(
-                        rs.getLong("categoria_id"),
-                        rs.getString("categoria_nombre"),
-                        rs.getString("categoria_descripcion"),
-                        rs.getBoolean("categoria_activo"));
+                        rs.getLong("k_id"), rs.getString("k_nombre"), rs.getBoolean("k_activo"));
         return new Servicio(
                 rs.getLong("id"),
                 rs.getString("nombre"),
                 rs.getBigDecimal("precio"),
                 rs.getBoolean("activo"),
-                categoria,
-                rs.getString("descripcion"));
+                categoria);
     }
 }

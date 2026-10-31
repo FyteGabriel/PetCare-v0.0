@@ -15,28 +15,12 @@
             <%@ include file="componentes/mensajes.jsp" %>
             <div class="row justify-content-center">
                 <div class="col-md-6 col-lg-4 panel">
-                    <p class="small text-secondary">
-                        Accede como administrador o cliente para probar cada vista.
-                    </p>
+                    <p class="small text-secondary">Accede como administrador o cliente para probar cada vista.</p>
                     <form action="${pageContext.request.contextPath}/login" method="post">
                         <label class="form-label" for="login-usuario">Usuario</label>
-                        <input
-                            class="form-control mb-3"
-                            type="text"
-                            id="login-usuario"
-                            name="usuario"
-                            required
-                            autocomplete="username"
-                        >
+                        <input class="form-control mb-3" type="text" id="login-usuario" name="usuario" required autocomplete="username">
                         <label class="form-label" for="login-clave">Contraseña</label>
-                        <input
-                            class="form-control mb-3"
-                            type="password"
-                            id="login-clave"
-                            name="clave"
-                            required
-                            autocomplete="current-password"
-                        >
+                        <input class="form-control mb-3" type="password" id="login-clave" name="clave" required autocomplete="current-password">
                         <button class="btn btn-primary" type="submit">Ingresar</button>
                     </form>
                     <div class="small text-secondary mt-3">

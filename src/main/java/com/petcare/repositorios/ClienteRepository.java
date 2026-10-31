@@ -7,7 +7,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -18,8 +17,9 @@ public class ClienteRepository implements ClienteDAO {
     private final JdbcTemplate jdbc;
     private static final String CONSULTA =
             """
-            SELECT t.* FROM clientes t
-            """;
+SELECT t.*
+FROM clientes t
+""";
 
     public ClienteRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -33,44 +33,39 @@ public class ClienteRepository implements ClienteDAO {
     @Override
     public Cliente buscar(Long id) {
         if (id == null) return null;
-        List<Cliente> registros = jdbc.query(CONSULTA + " WHERE t.id = ?", this::mapear, id);
-        if (registros.isEmpty()) return null;
-        return registros.get(0);
+        List<Cliente> lista = jdbc.query(CONSULTA + " WHERE t.id = ?", this::mapear, id);
+        return lista.isEmpty() ? null : lista.get(0);
     }
 
     @Override
     public Cliente guardar(Cliente objeto) {
         if (objeto.getId() == null) {
-            String sql =
-                    "INSERT INTO clientes (nombres, telefono, correo, vip, activo, apellidos,"
-                            + " fecha_registro) VALUES (?, ?, ?, ?, ?, ?, ?)";
             GeneratedKeyHolder clave = new GeneratedKeyHolder();
             jdbc.update(
                     conexion -> {
-                        PreparedStatement sentencia =
-                                conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+                        var sentencia =
+                                conexion.prepareStatement(
+                                        "INSERT INTO clientes (nombre, telefono, correo, vip,"
+                                            + " activo) VALUES (?, ?, ?, ?, ?)",
+                                        Statement.RETURN_GENERATED_KEYS);
                         sentencia.setObject(1, objeto.getNombre());
                         sentencia.setObject(2, objeto.getTelefono());
                         sentencia.setObject(3, objeto.getCorreo());
                         sentencia.setObject(4, objeto.isVip());
                         sentencia.setObject(5, objeto.isActivo());
-                        sentencia.setObject(6, objeto.getApellidos());
-                        sentencia.setObject(7, objeto.getFechaRegistro());
                         return sentencia;
                     },
                     clave);
             objeto.setId(clave.getKey().longValue());
         } else {
             jdbc.update(
-                    "UPDATE clientes SET nombres = ?, telefono = ?, correo = ?, vip = ?, activo ="
-                            + " ?, apellidos = ?, fecha_registro = ? WHERE id = ?",
+                    "UPDATE clientes SET nombre = ?, telefono = ?, correo = ?, vip = ?, activo = ?"
+                        + " WHERE id = ?",
                     objeto.getNombre(),
                     objeto.getTelefono(),
                     objeto.getCorreo(),
                     objeto.isVip(),
                     objeto.isActivo(),
-                    objeto.getApellidos(),
-                    objeto.getFechaRegistro(),
                     objeto.getId());
         }
         return objeto;
@@ -99,12 +94,10 @@ public class ClienteRepository implements ClienteDAO {
     private Cliente mapear(ResultSet rs, int fila) throws SQLException {
         return new Cliente(
                 rs.getLong("id"),
-                rs.getString("nombres"),
+                rs.getString("nombre"),
                 rs.getString("telefono"),
                 rs.getString("correo"),
                 rs.getBoolean("vip"),
-                rs.getBoolean("activo"),
-                rs.getString("apellidos"),
-                rs.getDate("fecha_registro").toLocalDate());
+                rs.getBoolean("activo"));
     }
 }

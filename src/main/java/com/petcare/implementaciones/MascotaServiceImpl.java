@@ -44,13 +44,7 @@ public class MascotaServiceImpl implements MascotaService {
             throw new IllegalArgumentException("No se recibieron datos.");
         }
         objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
-        if ((objeto.getFechaNacimiento() == null
-                || objeto.getFechaNacimiento()
-                        .isAfter(java.time.LocalDate.now(java.time.ZoneId.of("America/Lima"))))) {
-            throw new IllegalArgumentException("Indica una fecha de nacimiento válida.");
-        }
         objeto.setEspecie(validarTexto(objeto.getEspecie(), 80, "la especie"));
-        objeto.setRaza(validarTexto(objeto.getRaza(), 100, "la raza"));
         Long relacionadoId = objeto.getCliente() == null ? null : objeto.getCliente().getId();
         Cliente cliente = relacionadoId == null ? null : clienteService.buscar(relacionadoId);
         if (cliente == null || !cliente.isActivo()) {

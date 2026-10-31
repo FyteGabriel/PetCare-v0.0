@@ -15,7 +15,7 @@
             <p class="text-secondary">Consulta tus mascotas, tus citas y los servicios del consultorio.</p>
             <c:choose>
                 <c:when test="${not empty cliente}">
-                    <p>Bienvenida, <strong><c:out value="${cliente.nombre}"/> <c:out value="${cliente.apellidos}"/></strong>.</p>
+                    <p>Bienvenida, <strong><c:out value="${cliente.nombre}"/></strong>.</p>
                 </c:when>
                 <c:otherwise>
                     <p class="alert alert-info">Todavía no hay un cliente de ejemplo asociado a esta cuenta.</p>
@@ -28,7 +28,7 @@
                         <c:forEach var="mascota" items="${mascotas}">
                             <p class="border-bottom pb-2">
                                 <strong><c:out value="${mascota.nombre}"/></strong><br>
-                                <c:out value="${mascota.especie}"/> · <c:out value="${mascota.raza}"/>
+                                <c:out value="${mascota.especie}"/>
                             </p>
                         </c:forEach>
                         <c:if test="${empty mascotas}"><p>No tienes mascotas registradas.</p></c:if>
@@ -63,7 +63,6 @@
                             <c:forEach var="servicio" items="${servicios}">
                                 <article class="col-md-4">
                                     <h3 class="h6"><c:out value="${servicio.nombre}"/></h3>
-                                    <p class="mb-1"><c:out value="${servicio.descripcion}"/></p>
                                     <p class="text-secondary">S/ <c:out value="${servicio.precio}"/></p>
                                 </article>
                             </c:forEach>

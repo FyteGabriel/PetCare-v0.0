@@ -39,14 +39,10 @@ public class CategoriaController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(
-            @RequestParam String nombre,
-            @RequestParam String descripcion,
-            RedirectAttributes redirect) {
+    public String guardar(@RequestParam String nombre, RedirectAttributes redirect) {
 
         Categoria categoria = new Categoria();
         categoria.setNombre(nombre);
-        categoria.setDescripcion(descripcion);
         categoriaService.guardar(categoria);
         redirect.addFlashAttribute("mensaje", "Categoría registrada.");
         return "redirect:/categorias";
@@ -54,15 +50,11 @@ public class CategoriaController {
 
     @PostMapping("/actualizar")
     public String actualizar(
-            @RequestParam Long id,
-            @RequestParam String nombre,
-            @RequestParam String descripcion,
-            RedirectAttributes redirect) {
+            @RequestParam Long id, @RequestParam String nombre, RedirectAttributes redirect) {
         Categoria categoria = categoriaService.buscar(id);
         if (categoria == null) throw new IllegalArgumentException("El registro ya no existe.");
 
         categoria.setNombre(nombre);
-        categoria.setDescripcion(descripcion);
         categoriaService.guardar(categoria);
         redirect.addFlashAttribute("mensaje", "Categoría actualizada.");
         return "redirect:/categorias";

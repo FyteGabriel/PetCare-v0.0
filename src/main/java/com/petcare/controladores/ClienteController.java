@@ -41,7 +41,6 @@ public class ClienteController {
     @PostMapping("/guardar")
     public String guardar(
             @RequestParam String nombre,
-            @RequestParam String apellidos,
             @RequestParam String telefono,
             @RequestParam String correo,
             @RequestParam(defaultValue = "false") boolean vip,
@@ -49,7 +48,6 @@ public class ClienteController {
 
         Cliente cliente = new Cliente();
         cliente.setNombre(nombre);
-        cliente.setApellidos(apellidos);
         cliente.setTelefono(telefono);
         cliente.setCorreo(correo);
         cliente.setVip(vip);
@@ -62,7 +60,6 @@ public class ClienteController {
     public String actualizar(
             @RequestParam Long id,
             @RequestParam String nombre,
-            @RequestParam String apellidos,
             @RequestParam String telefono,
             @RequestParam String correo,
             @RequestParam(defaultValue = "false") boolean vip,
@@ -71,7 +68,6 @@ public class ClienteController {
         if (cliente == null) throw new IllegalArgumentException("El registro ya no existe.");
 
         cliente.setNombre(nombre);
-        cliente.setApellidos(apellidos);
         cliente.setTelefono(telefono);
         cliente.setCorreo(correo);
         cliente.setVip(vip);

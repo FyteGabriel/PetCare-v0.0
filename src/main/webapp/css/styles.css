@@ -53,76 +53,9 @@ a {
     border-radius: 5px;
 }
 
-.panel-titulo {
-    font-size: 14px;
-    margin-bottom: 4px;
-}
-
-.panel-nota, .periodo-etiqueta, footer {
-    color: #69776e;
-    font-size: 12px;
-}
-
-.etiqueta-seccion {
-    color: #69776e;
-    font-size: 12px;
-    margin-bottom: 6px;
-}
-
-.resumen-dia {
-    padding: 17px 0;
-    margin: 22px 0;
-    border-top: 1px solid #dfe4df;
-    border-bottom: 1px solid #dfe4df;
-}
-
-.resumen-dia dt {
-    color: #69776e;
-    font-weight: normal;
-}
-
-.resumen-dia dd, .dato-periodo {
-    color: #294c40;
-    font-size: 24px;
-    font-weight: 600;
-    margin-bottom: 0;
-}
-
 .grafico {
     position: relative;
     height: 225px;
-}
-
-.grafico-principal {
-    height: 290px;
-}
-
-.agenda-proxima {
-    list-style: none;
-    padding: 0;
-    margin-top: 18px;
-}
-
-.agenda-proxima li {
-    padding: 13px 0;
-    border-top: 1px solid #dfe4df;
-}
-
-.agenda-proxima small {
-    display: block;
-    color: #69776e;
-    margin-top: 4px;
-}
-
-.aviso-pruebas {
-    padding: 8px 11px;
-    background: #f0f2e7;
-    border-left: 3px solid #a2ab80;
-    font-size: 12px;
-}
-
-.control-periodo {
-    width: auto;
 }
 
 main > .alert {

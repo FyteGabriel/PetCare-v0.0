@@ -44,7 +44,6 @@ public class CatalogoServiceImpl implements CatalogoService {
             throw new IllegalArgumentException("No se recibieron datos.");
         }
         objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
-        objeto.setDescripcion(validarTexto(objeto.getDescripcion(), 500, "la descripción"));
         objeto.setPrecio(validarPrecio(objeto.getPrecio()));
         Long relacionadoId = objeto.getCategoria() == null ? null : objeto.getCategoria().getId();
         Categoria categoria = relacionadoId == null ? null : categoriaService.buscar(relacionadoId);

@@ -13,16 +13,8 @@
         <main class="container py-4" id="contenido">
             <h1 class="h3 mb-4">Publicidad</h1>
             <%@ include file="componentes/mensajes.jsp" %>
-            <a class="d-block mb-4" href="${pageContext.request.contextPath}/${sessionScope.rol == 'ADMIN' ? 'citas' : 'mi-cuenta'}" aria-label="Consultar citas en PetCare">
-                <img
-                    src="${pageContext.request.contextPath}/images/publicidad.png"
-                    class="img-fluid w-100 rounded"
-                    alt="PetCare: cuidamos a tu mejor amigo. Atención veterinaria, baño y servicios para mascotas."
-                    width="1672"
-                    height="941"
-                    fetchpriority="high"
-                >
-            </a>
+            <a class="d-block mb-4"
+                href="${pageContext.request.contextPath}/${sessionScope.rol == 'ADMIN' ? 'citas' : 'mi-cuenta'}" aria-label="Consultar citas en PetCare"><img src="${pageContext.request.contextPath}/images/publicidad.png" class="img-fluid w-100 rounded" alt="PetCare: cuidamos a tu mejor amigo. Atención veterinaria, baño y servicios para mascotas." width="1672" height="941" fetchpriority="high"></a>
             <p class="text-secondary">Conoce los servicios principales de PetCare.</p>
             <div class="row g-3">
                 <section class="col-md-4">

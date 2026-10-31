@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 public class Cita {
@@ -16,11 +15,7 @@ public class Cita {
     private Mascota mascota;
     private Servicio servicio;
     private String diagnostico = "";
-    private BigDecimal descuentoPct = BigDecimal.ZERO;
-    private BigDecimal montoFinal = BigDecimal.ZERO;
-    private LocalDate fechaRegistro = LocalDate.now(ZoneId.of("America/Lima"));
-    private LocalDateTime fechaAtencion;
-    private LocalDateTime fechaCancelacion;
+    private BigDecimal montoFinal = new BigDecimal("0.00");
 
     public Cita() {}
 
@@ -33,11 +28,7 @@ public class Cita {
             Mascota mascota,
             Servicio servicio,
             String diagnostico,
-            BigDecimal descuentoPct,
-            BigDecimal montoFinal,
-            LocalDate fechaRegistro,
-            LocalDateTime fechaAtencion,
-            LocalDateTime fechaCancelacion) {
+            BigDecimal montoFinal) {
         this.id = id;
         this.fecha = fecha;
         this.hora = hora;
@@ -46,11 +37,7 @@ public class Cita {
         this.mascota = mascota;
         this.servicio = servicio;
         this.diagnostico = diagnostico;
-        this.descuentoPct = descuentoPct;
         this.montoFinal = montoFinal;
-        this.fechaRegistro = fechaRegistro;
-        this.fechaAtencion = fechaAtencion;
-        this.fechaCancelacion = fechaCancelacion;
     }
 
     public Long getId() {
@@ -117,14 +104,6 @@ public class Cita {
         this.diagnostico = diagnostico;
     }
 
-    public BigDecimal getDescuentoPct() {
-        return descuentoPct;
-    }
-
-    public void setDescuentoPct(BigDecimal descuentoPct) {
-        this.descuentoPct = descuentoPct;
-    }
-
     public BigDecimal getMontoFinal() {
         return montoFinal;
     }
@@ -133,42 +112,15 @@ public class Cita {
         this.montoFinal = montoFinal;
     }
 
-    public LocalDate getFechaRegistro() {
-        return fechaRegistro;
-    }
-
-    public void setFechaRegistro(LocalDate fechaRegistro) {
-        this.fechaRegistro = fechaRegistro;
-    }
-
-    public LocalDateTime getFechaAtencion() {
-        return fechaAtencion;
-    }
-
-    public void setFechaAtencion(LocalDateTime fechaAtencion) {
-        this.fechaAtencion = fechaAtencion;
-    }
-
-    public LocalDateTime getFechaCancelacion() {
-        return fechaCancelacion;
-    }
-
-    public void setFechaCancelacion(LocalDateTime fechaCancelacion) {
-        this.fechaCancelacion = fechaCancelacion;
-    }
-
     public LocalDateTime getFechaHora() {
-        if (fecha == null || hora == null) return null;
-        return fecha.atTime(LocalTime.parse(hora));
+        return fecha == null || hora == null ? null : fecha.atTime(LocalTime.parse(hora));
     }
 
-    public void setFechaHora(LocalDateTime fechaHora) {
-        if (fechaHora == null) {
-            fecha = null;
-            hora = null;
-        } else {
-            fecha = fechaHora.toLocalDate();
-            hora = fechaHora.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"));
-        }
+    public void setFechaHora(LocalDateTime momento) {
+        fecha = momento == null ? null : momento.toLocalDate();
+        hora =
+                momento == null
+                        ? null
+                        : momento.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"));
     }
 }

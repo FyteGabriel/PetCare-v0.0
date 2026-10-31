@@ -21,7 +21,7 @@ import java.util.Map;
 
 @SpringBootTest(
         properties = {
-            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_verificacion?connectionTimeZone=America/Lima",
+            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_simple_verificacion?connectionTimeZone=America/Lima",
             "petcare.datos-ejemplo.enabled=true"
         })
 class DatosEjemploTests {
@@ -69,17 +69,21 @@ class DatosEjemploTests {
     @Test
     void graficosRecibenValoresYFechasRealesDeLosEjemplos() {
         ExtendedModelMap model = new ExtendedModelMap();
-        assertEquals("dashboard", dashboard.dashboard(model));
+        assertEquals("dashboard", dashboard.dashboard(7, model));
         assertEquals(4L, model.get("clientesActivos"));
-        assertEquals(1L, model.get("clientesInactivos"));
+        @SuppressWarnings("unchecked")
+        var graficos = (Map<String, String>) model.get("graficos");
+        assertEquals(
+                List.of("registradas", "atendidas", "canceladas", "ingresos", "programadas"),
+                List.copyOf(graficos.keySet()));
         assertEquals(1L, model.get("atendidasHoy"));
         assertEquals(0L, model.get("programadasHoy"));
         assertTrue(((BigDecimal) model.get("ingresosHoy")).signum() > 0);
         @SuppressWarnings("unchecked")
         var serie = (List<Map<String, Object>>) model.get("serie");
         assertEquals(7, serie.size());
-        assertEquals(5L, serie.stream().mapToLong(d -> (Long) d.get("registradas")).sum());
-        assertEquals(5L, serie.stream().mapToLong(d -> (Long) d.get("clientes")).sum());
+        assertEquals(4L, serie.stream().mapToLong(d -> (Long) d.get("registradas")).sum());
+        assertEquals(1L, serie.stream().mapToLong(d -> (Long) d.get("programadas")).sum());
         assertEquals(2L, serie.stream().mapToLong(d -> (Long) d.get("atendidas")).sum());
         assertEquals(1L, serie.stream().mapToLong(d -> (Long) d.get("canceladas")).sum());
     }
@@ -89,7 +93,6 @@ class DatosEjemploTests {
     void identidadesGeneradasPermitenAgregarDatosSinColisiones() {
         Cliente c = new Cliente();
         c.setNombre("Prueba nueva");
-        c.setApellidos("Ejemplo");
         c.setCorreo("nuevo@example.test");
         c.setTelefono("999555666");
         clientes.guardar(c);

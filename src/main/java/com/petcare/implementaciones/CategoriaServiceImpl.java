@@ -40,7 +40,6 @@ public class CategoriaServiceImpl implements CategoriaService {
             throw new IllegalArgumentException("No se recibieron datos.");
         }
         objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
-        objeto.setDescripcion(validarTexto(objeto.getDescripcion(), 500, "la descripción"));
         if (objeto.getId() != null) {
             Categoria existente = buscar(objeto.getId());
             if (existente == null) {

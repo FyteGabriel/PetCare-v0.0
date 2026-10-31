@@ -17,9 +17,7 @@
                 <div class="alert alert-warning">
                     <p>
                         ¿Desactivar
-                        <strong>
-                            <c:out value="${confirmar.nombre}"/>
-                        </strong>? Se conservará el historial.
+                        <strong><c:out value="${confirmar.nombre}"/></strong>? Se conservará el historial.
                     </p>
                     <form action="${pageContext.request.contextPath}/servicios/desactivar" method="post" class="d-flex gap-2">
                         <input type="hidden" name="id" value="${confirmar.id}">
@@ -32,74 +30,27 @@
                 <section class="col-lg-4">
                     <div class="panel">
                         <h2 class="h5">${empty registro ? 'Registrar servicio' : 'Editar servicio'}</h2>
-                        <form
-                            action="${pageContext.request.contextPath}/servicios/${empty registro ? 'guardar' : 'actualizar'}"
-                            method="post"
-                        >
-                            <c:if test="${not empty registro}">
-                                <input type="hidden" name="id" value="${registro.id}">
-                            </c:if>
-                            <div class="mb-3">
-                                <label class="form-label" for="servicios-categoriaId">Categoría</label>
-                                <select class="form-select" id="servicios-categoriaId" name="categoriaId" required>
-                                    <option value="">Seleccionar</option>
-                                    <c:forEach items="${categorias}" var="opcion">
-                                        <c:if test="${opcion.activo}">
-                                            <option value="${opcion.id}" ${opcion.id == registro.categoria.id ? 'selected' : ''}>
-                                                <c:out value="${opcion.nombre}"/>
-                                            </option>
-                                        </c:if>
-                                    </c:forEach>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="servicios-nombre">Nombre</label>
-                                <input
-                                    class="form-control"
-                                    id="servicios-nombre"
-                                    type="text"
-                                    name="nombre"
-                                    value="<c:out value="${registro.nombre}"/>"
-                                    maxlength="120"
-                                    required
-                                >
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="servicios-descripcion">Descripción</label>
-                                <textarea
-                                    class="form-control"
-                                    id="servicios-descripcion"
-                                    name="descripcion"
-                                    rows="2"
-                                    maxlength="500"
-                                    required
-                                >
-                                    <c:out value="${registro.descripcion}"/>
-                                </textarea>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="servicios-precio">Precio S/</label>
-                                <input
-                                    class="form-control"
-                                    id="servicios-precio"
-                                    type="number"
-                                    name="precio"
-                                    value="<c:out value="${registro.precio}"/>"
-                                    min="0.01"
-                                    step="0.01"
-                                    required
-                                >
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button class="btn btn-primary" type="submit">
-                                    ${empty registro ? 'Registrar' : 'Guardar cambios'}
-                                </button>
-                                <c:if test="${not empty registro}">
-                                    <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/servicios">
-                                        Cancelar edición
-                                    </a>
-                                </c:if>
-                            </div>
+                        <form action="${pageContext.request.contextPath}/servicios/${empty registro ? 'guardar' : 'actualizar'}" method="post">
+                            <input type="hidden" name="id" value="${registro.id}">
+                            <label class="form-label" for="servicios-categoriaId">Categoría</label>
+                            <select class="form-select mb-3" id="servicios-categoriaId" name="categoriaId" required>
+                                <option value="">Seleccionar</option>
+                                <c:forEach items="${categorias}" var="opcion">
+                                    <c:if test="${opcion.activo}">
+                                        <option value="${opcion.id}" ${opcion.id == registro.categoria.id ? 'selected' : ''}>
+                                            <c:out value="${opcion.nombre}"/>
+                                        </option>
+                                    </c:if>
+                                </c:forEach>
+                            </select>
+                            <label class="form-label" for="servicios-nombre">Nombre</label>
+                            <input class="form-control mb-3" id="servicios-nombre" type="text" name="nombre"
+                                value="<c:out value="${registro.nombre}"/>" maxlength="120" required>
+                            <label class="form-label" for="servicios-precio">Precio S/</label>
+                            <input class="form-control mb-3" id="servicios-precio" type="number" name="precio"
+                                value="<c:out value="${registro.precio}"/>" min="0.01" step="0.01" required>
+                            <button class="btn btn-primary" type="submit">Guardar</button>
+                            <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/servicios">Limpiar</a>
                         </form>
                     </div>
                 </section>
@@ -113,7 +64,6 @@
                                 <thead>
                                     <tr>
                                         <th scope="col">Nombre</th>
-                                        <th scope="col">Descripción</th>
                                         <th scope="col">Categoría</th>
                                         <th scope="col">Precio</th>
                                         <th scope="col">Estado</th>
@@ -121,59 +71,31 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <c:choose>
-                                        <c:when test="${empty registros}">
-                                            <tr>
-                                                <td colspan="6" class="text-secondary py-3">No hay registros todavía.</td>
-                                            </tr>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <c:forEach items="${registros}" var="fila">
-                                                <tr data-record>
-                                                    <td>
-                                                        <c:out value="${fila.nombre}"/>
-                                                    </td>
-                                                    <td>
-                                                        <c:out value="${fila.descripcion}"/>
-                                                    </td>
-                                                    <td>
-                                                        <c:out value="${fila.categoria.nombre}"/>
-                                                    </td>
-                                                    <td>
-                                                        <c:out value="${fila.precio}"/>
-                                                    </td>
-                                                    <td>
-                                                        <span
-                                                            class="badge ${fila.activo ? 'text-bg-light border' : 'text-bg-secondary'}"
-                                                        >
-                                                            ${fila.activo ? 'Activo' : 'Inactivo'}
-                                                        </span>
-                                                    </td>
-                                                    <td class="text-nowrap">
-                                                        <a
-                                                            class="btn btn-sm btn-outline-secondary"
-                                                            href="${pageContext.request.contextPath}/servicios?editar=${fila.id}"
-                                                        >
-                                                            Editar
-                                                        </a>
-                                                        <c:if test="${fila.activo}">
-                                                            <a
-                                                                class="btn btn-sm btn-outline-danger"
-                                                                href="${pageContext.request.contextPath}/servicios?desactivar=${fila.id}"
-                                                            >
-                                                                Desactivar
-                                                            </a>
-                                                        </c:if>
-                                                    </td>
-                                                </tr>
-                                            </c:forEach>
-                                        </c:otherwise>
-                                    </c:choose>
+                                    <c:if test="${empty registros}">
+                                        <tr>
+                                            <td colspan="5" class="text-secondary py-3">No hay registros todavía.</td>
+                                        </tr>
+                                    </c:if>
+                                    <c:forEach items="${registros}" var="fila">
+                                        <tr data-record>
+                                            <td><c:out value="${fila.nombre}"/></td>
+                                            <td><c:out value="${fila.categoria.nombre}"/></td>
+                                            <td><c:out value="${fila.precio}"/></td>
+                                            <td>${fila.activo ? 'Activo' : 'Inactivo'}</td>
+                                            <td class="text-nowrap">
+                                                <a class="btn btn-sm btn-outline-secondary"
+                                                    href="${pageContext.request.contextPath}/servicios?editar=${fila.id}">Editar</a>
+                                                <c:if test="${fila.activo}">
+                                                    <a class="btn btn-sm btn-outline-danger"
+                                                        href="${pageContext.request.contextPath}/servicios?desactivar=${fila.id}">Desactivar</a>
+                                                </c:if>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
                                 </tbody>
                             </table>
                         </div>
-                        <p class="small text-secondary" role="status" data-search-status>
-                        </p>
+                        <p class="small text-secondary" role="status" data-search-status></p>
                     </div>
                 </section>
             </div>

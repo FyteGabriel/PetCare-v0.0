@@ -26,7 +26,7 @@ import java.util.concurrent.*;
 
 @SpringBootTest(
         properties = {
-            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_verificacion?connectionTimeZone=America/Lima",
+            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_simple_verificacion?connectionTimeZone=America/Lima",
             "petcare.datos-ejemplo.enabled=false"
         })
 class JdbcFlujosTests {
@@ -46,25 +46,19 @@ class JdbcFlujosTests {
             jdbc.update("DELETE FROM " + tabla);
         Cliente cliente = new Cliente();
         cliente.setNombre(" Ana ");
-        cliente.setApellidos("Prueba");
         cliente.setTelefono("999111222");
         cliente.setCorreo("ana@example.test");
         cliente.setVip(true);
         clientes.guardar(cliente);
         Categoria categoria = new Categoria();
         categoria.setNombre("Consulta");
-        categoria.setDescripcion("Control general");
         categorias.guardar(categoria);
         mascota = new Mascota();
-        mascota.setFechaNacimiento(
-                LocalDate.now(java.time.ZoneId.of("America/Lima")).minusYears(2));
         mascota.setNombre("Luna");
         mascota.setEspecie("Gato");
-        mascota.setRaza("Mestizo");
         mascota.setCliente(cliente);
         mascotas.guardar(mascota);
         servicio = new Servicio();
-        servicio.setDescripcion("Control general");
         servicio.setNombre("Consulta general");
         servicio.setPrecio(new BigDecimal("50.25"));
         servicio.setCategoria(categoria);
@@ -217,7 +211,6 @@ class JdbcFlujosTests {
                                 java.time.temporal.TemporalAdjusters.nextOrSame(
                                         java.time.DayOfWeek.SATURDAY)));
         citas.guardar(cita);
-        assertEquals(new BigDecimal("15.00"), citas.buscar(cita.getId()).getDescuentoPct());
         assertEquals(new BigDecimal("85.00"), citas.buscar(cita.getId()).getMontoFinal());
     }
 
@@ -309,18 +302,14 @@ class JdbcFlujosTests {
         assertThrows(IllegalArgumentException.class, () -> citas.atender(cita.getId(), "ok"));
         citas.atender(cita.getId(), "Revisión general sin observaciones");
         var guardada = citas.buscar(cita.getId());
-        assertNotNull(guardada.getFechaAtencion());
-        assertEquals(
-                LocalDate.now(java.time.ZoneId.of("America/Lima")),
-                guardada.getFechaAtencion().toLocalDate());
-        assertNull(guardada.getFechaCancelacion());
+        assertEquals("ATENDIDA", guardada.getEstado());
+        assertEquals("Revisión general sin observaciones", guardada.getDiagnostico());
     }
 
     @Test
     void clientesRechazanCorreoDuplicadoYCelularInvalido() {
         Cliente copia = new Cliente();
         copia.setNombre("Otro");
-        copia.setApellidos("Cliente");
         copia.setCorreo(" ANA@EXAMPLE.TEST ");
         copia.setTelefono("987654321");
         assertThrows(IllegalArgumentException.class, () -> clientes.guardar(copia));
@@ -333,7 +322,7 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void graficasUsanDiaDeAtencionYCancelacionReal() {
+    void graficasAgrupanPorLaFechaProgramadaDeLaCita() {
         Cita atendida = citas.guardar(nueva("10:00"));
         pasada(atendida);
         citas.atender(atendida.getId(), "Control general realizado");
@@ -342,15 +331,14 @@ class JdbcFlujosTests {
         var controller = new com.petcare.controladores.DashboardController(clientes, citas);
         var model = new org.springframework.ui.ExtendedModelMap();
         controller.dashboard(14, model);
-        assertEquals(1L, model.get("atendidasHoy"));
-        assertEquals(1L, model.get("canceladasHoy"));
-        assertEquals(new BigDecimal("42.71"), model.get("ingresosHoy"));
+        assertEquals(0L, model.get("atendidasHoy"));
+        assertEquals(0L, model.get("canceladasHoy"));
+        assertEquals(new BigDecimal("0.00"), model.get("ingresosHoy"));
         @SuppressWarnings("unchecked")
         var serie = (List<java.util.Map<String, Object>>) model.get("serie");
         assertEquals(14, serie.size());
-        assertEquals(1L, serie.get(13).get("atendidas"));
-        assertEquals(1L, serie.get(13).get("canceladas"));
-        assertNotNull(citas.buscar(cancelada.getId()).getFechaCancelacion());
+        assertEquals(1L, serie.get(12).get("atendidas"));
+        assertEquals(0L, serie.get(13).get("canceladas"));
         assertThrows(IllegalArgumentException.class, () -> controller.dashboard(365, model));
     }
 }

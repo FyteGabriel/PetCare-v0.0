@@ -1,19 +1,13 @@
 # Arquitectura actual
 
-Una ruta de módulo (/clientes, /mascotas, /categorias, /servicios o /citas) llega a su controlador.
-La pantalla obtiene registros y opciones mediante las interfaces de servicio y devuelve su JSP propia.
-Cada POST pasa al servicio para validar y normalizar; el repositorio ejecuta SQL parametrizado con JdbcTemplate.
-El esquema, claves foráneas y reservas de horario se definen en schema.sql.
+Cada módulo tiene su controlador, interfaz de servicio, implementación, interfaz DAO, repositorio JdbcTemplate y JSP. Los modelos son clases Java sin JPA.
 
-CitaService calcula el descuento y guarda su monto final como valor histórico, además de la fecha de registro.
-Atender exige diagnóstico, cambia PROGRAMADA a ATENDIDA y libera el horario dentro de una transacción.
-Cancelar cambia a CANCELADA y conserva el historial. Los precios y montos utilizan BigDecimal.
+Cliente guarda nombre completo, teléfono, correo, VIP y estado activo. Mascota guarda nombre, especie, dueño y estado activo. Categoría solo guarda nombre y estado. Servicio guarda nombre, precio, categoría y estado. Todos tienen un identificador.
 
-DashboardController reutiliza Clientes y Citas sin DashboardService ni DashboardRepository.
-Presenta cinco indicadores y cinco series; no hay actualización automática en segundo plano.
+Cita guarda fecha y hora, motivo, estado, diagnóstico, monto final, mascota y servicio. El descuento se calcula al agendar; no se almacena su porcentaje. Se conserva el monto para que el historial no cambie al editar un precio.
 
-La presentación utiliza Bootstrap local y styles.css con pocos ajustes.
-app.js filtra tablas y avisa si faltan opciones activas. El contenido funciona sin JavaScript;
-el menú móvil usa el bundle oficial de Bootstrap.
+MySQL genera horario_reservado según la fecha y el estado de la cita. Su índice único evita reservas simultáneas. Esta columna técnica no necesita un atributo Java ni un campo en la JSP.
 
-Para requisitos de pantallas y límites consulta INTERFACES_DOCUMENTO.md y README.md.
+Los cinco gráficos agrupan las citas por su fecha programada y estado actual: total, atendidas, canceladas, pendientes y monto atendido. No representan la fecha en que se registró cada cambio.
+
+La ejecución se realiza desde IntelliJ con Java 17. XAMPP solo proporciona MySQL. Login permite admin/admin y cliente/cliente. El cliente consulta únicamente los datos del propietario ficticio asociado a su cuenta.

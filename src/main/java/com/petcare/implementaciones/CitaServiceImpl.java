@@ -8,7 +8,7 @@ import com.petcare.modelos.Cita;
 import com.petcare.modelos.Mascota;
 import com.petcare.modelos.Servicio;
 
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -124,12 +124,10 @@ public class CitaServiceImpl implements CitaService {
         cita.setMascota(mascota);
         cita.setServicio(servicio);
         cita.setEstado("PROGRAMADA");
-        cita.setDescuentoPct(descuento);
         cita.setMontoFinal(monto);
-        cita.setFechaRegistro(hoy);
         try {
             return citaDAO.guardar(cita);
-        } catch (DataIntegrityViolationException error) {
+        } catch (DuplicateKeyException error) {
             throw new IllegalArgumentException("Ya existe una cita agendada en ese horario.");
         }
     }
@@ -159,7 +157,7 @@ public class CitaServiceImpl implements CitaService {
     @Override
     @Transactional
     public void cancelar(Long id) {
-        if (id == null || citaDAO.cancelar(id, LocalDateTime.now(ZONA)) != 1) {
+        if (id == null || citaDAO.cancelar(id) != 1) {
             throw new IllegalArgumentException("La cita no existe o ya fue atendida o cancelada.");
         }
     }

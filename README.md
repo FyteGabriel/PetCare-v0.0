@@ -12,4 +12,4 @@ Usuarios de demostración: `admin / admin` para gestión completa y `cliente / c
 
 Maven utiliza `.m2-repository` dentro del proyecto para evitar rutas sin permiso. Esa caché y la clave local están excluidas de Git y de la entrega.
 
-Para compilar y comprobar: `mvnw.cmd clean verify`. Las pruebas usan exclusivamente `petcare_verificacion`; la aplicación usa `petcare`. Ambas bases deben estar accesibles para el usuario configurado.
+Para compilar y comprobar: `mvnw.cmd clean verify`. Las pruebas usan exclusivamente `petcare_simple_verificacion`; la aplicación usa `petcare`. Ambas bases deben estar accesibles para el usuario configurado.

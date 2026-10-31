@@ -39,7 +39,6 @@ public class ClienteServiceImpl implements ClienteService {
         if (objeto == null) {
             throw new IllegalArgumentException("No se recibieron datos.");
         }
-        objeto.setApellidos(validarTexto(objeto.getApellidos(), 120, "los apellidos"));
         objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
         objeto.setTelefono(validarTexto(objeto.getTelefono(), 30, "el teléfono"));
         objeto.setCorreo(validarCorreo(objeto.getCorreo()).toLowerCase(java.util.Locale.ROOT));
@@ -57,7 +56,6 @@ public class ClienteServiceImpl implements ClienteService {
                 throw new IllegalArgumentException("El registro ya no existe.");
             }
             objeto.setActivo(existente.isActivo());
-            objeto.setFechaRegistro(existente.getFechaRegistro());
         }
         return clienteDAO.guardar(objeto);
     }
