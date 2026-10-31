@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(
         properties = {
-            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_simple_verificacion?connectionTimeZone=America/Lima",
+            "spring.datasource.url=jdbc:mysql://${PETCARE_DB_HOST:127.0.0.1}:${PETCARE_DB_PORT:3306}/petcare_simple_verificacion?connectionTimeZone=America/Lima",
             "petcare.datos-ejemplo.enabled=false"
         })
 @AutoConfigureMockMvc
@@ -28,9 +28,7 @@ class NavegacionTests {
                                         .session(anterior)
                                         .param("usuario", usuario)
                                         .param("clave", usuario))
-                        .andExpect(
-                                redirectedUrl(
-                                        "admin".equals(usuario) ? "/dashboard" : "/mi-cuenta"))
+                        .andExpect(redirectedUrl("/publicidad"))
                         .andReturn();
         assertTrue(anterior.isInvalid());
         return (MockHttpSession) result.getRequest().getSession(false);

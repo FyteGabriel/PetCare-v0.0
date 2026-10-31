@@ -30,7 +30,6 @@ public class CategoriaController {
             @RequestParam(required = false) Long editar,
             @RequestParam(required = false) Long desactivar,
             Model model) {
-        model.addAttribute("paginaActiva", "/categorias");
         model.addAttribute("registros", categoriaService.listar());
         model.addAttribute("registro", categoriaService.buscar(editar));
         model.addAttribute("confirmar", categoriaService.buscar(desactivar));

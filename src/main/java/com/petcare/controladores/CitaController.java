@@ -44,7 +44,6 @@ public class CitaController {
             @RequestParam(required = false) Long editar,
             @RequestParam(required = false) Long desactivar,
             Model model) {
-        model.addAttribute("paginaActiva", "/citas");
         model.addAttribute("registros", citaService.listar());
         model.addAttribute("registro", citaService.buscar(editar));
         model.addAttribute("confirmar", citaService.buscar(desactivar));

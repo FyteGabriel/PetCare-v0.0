@@ -9,52 +9,34 @@
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav gap-lg-2">
                     <li class="nav-item">
-                        <a class="nav-link ${paginaActiva == '/publicidad' ? 'active fw-semibold' : ''}"
-                           href="${pageContext.request.contextPath}/publicidad"
-                           ${paginaActiva == '/publicidad' ? 'aria-current="page"' : ''}>Publicidad</a>
+                        <a class="nav-link" href="${pageContext.request.contextPath}/publicidad">Publicidad</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link ${paginaActiva == '/contacto' ? 'active fw-semibold' : ''}"
-                           href="${pageContext.request.contextPath}/contacto"
-                           ${paginaActiva == '/contacto' ? 'aria-current="page"' : ''}>Contacto</a>
+                        <a class="nav-link" href="${pageContext.request.contextPath}/contacto">Contacto</a>
                     </li>
                     <c:if test="${sessionScope.rol == 'ADMIN'}">
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/dashboard' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/dashboard"
-                               ${paginaActiva == '/dashboard' ? 'aria-current="page"' : ''}>Dashboard</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/categorias' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/categorias"
-                               ${paginaActiva == '/categorias' ? 'aria-current="page"' : ''}>Categorías</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/categorias">Categorías</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/servicios' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/servicios"
-                               ${paginaActiva == '/servicios' ? 'aria-current="page"' : ''}>Servicios</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/servicios">Servicios</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/clientes' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/clientes"
-                               ${paginaActiva == '/clientes' ? 'aria-current="page"' : ''}>Clientes</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/clientes">Clientes</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/mascotas' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/mascotas"
-                               ${paginaActiva == '/mascotas' ? 'aria-current="page"' : ''}>Mascotas</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/mascotas">Mascotas</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/citas' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/citas"
-                               ${paginaActiva == '/citas' ? 'aria-current="page"' : ''}>Citas</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/citas">Citas</a>
                         </li>
                     </c:if>
                     <c:if test="${sessionScope.rol == 'CLIENTE'}">
                         <li class="nav-item">
-                            <a class="nav-link ${paginaActiva == '/mi-cuenta' ? 'active fw-semibold' : ''}"
-                               href="${pageContext.request.contextPath}/mi-cuenta"
-                               ${paginaActiva == '/mi-cuenta' ? 'aria-current="page"' : ''}>Mi cuenta</a>
+                            <a class="nav-link" href="${pageContext.request.contextPath}/mi-cuenta">Mi cuenta</a>
                         </li>
                     </c:if>
                 </ul>

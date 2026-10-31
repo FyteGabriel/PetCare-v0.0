@@ -80,7 +80,6 @@ public class DashboardController {
         graficos.put("programadas", "Citas pendientes");
 
         Map<String, Object> datosHoy = serie.get(serie.size() - 1);
-        model.addAttribute("paginaActiva", "/dashboard");
         model.addAttribute("hoy", hoy);
         model.addAttribute("desde", hoy.minusDays(dias - 1));
         model.addAttribute("dias", dias);

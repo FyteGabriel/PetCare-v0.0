@@ -30,7 +30,6 @@ public class ClienteController {
             @RequestParam(required = false) Long editar,
             @RequestParam(required = false) Long desactivar,
             Model model) {
-        model.addAttribute("paginaActiva", "/clientes");
         model.addAttribute("registros", clienteService.listar());
         model.addAttribute("registro", clienteService.buscar(editar));
         model.addAttribute("confirmar", clienteService.buscar(desactivar));

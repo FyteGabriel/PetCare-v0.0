@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,20 +19,17 @@ public class InicioController {
     }
 
     @GetMapping("/login")
-    public String login(Model model) {
-        model.addAttribute("paginaActiva", "/login");
+    public String login() {
         return "login";
     }
 
     @GetMapping("/publicidad")
-    public String publicidad(Model model) {
-        model.addAttribute("paginaActiva", "/publicidad");
+    public String publicidad() {
         return "publicidad";
     }
 
     @GetMapping("/contacto")
-    public String contacto(Model model) {
-        model.addAttribute("paginaActiva", "/contacto");
+    public String contacto() {
         return "contacto";
     }
 
@@ -58,7 +54,7 @@ public class InicioController {
         session.setAttribute("usuario", nombre);
         session.setAttribute("rol", rol);
         redirect.addFlashAttribute("mensaje", "Sesión iniciada.");
-        return "ADMIN".equals(rol) ? "redirect:/dashboard" : "redirect:/mi-cuenta";
+        return "redirect:/publicidad";
     }
 
     @PostMapping("/logout")

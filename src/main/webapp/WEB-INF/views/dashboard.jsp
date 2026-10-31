@@ -15,16 +15,6 @@
             <p class="text-secondary">Del ${desde} al ${hoy}</p>
             <%@ include file="componentes/mensajes.jsp" %>
 
-            <form action="${pageContext.request.contextPath}/dashboard" method="get" class="d-flex flex-wrap align-items-center gap-2 mb-4">
-                <label for="periodo">Periodo</label>
-                <select class="form-select w-auto" id="periodo" name="dias">
-                    <option value="7" ${dias == 7 ? 'selected' : ''}>7 días</option>
-                    <option value="14" ${dias == 14 ? 'selected' : ''}>14 días</option>
-                    <option value="30" ${dias == 30 ? 'selected' : ''}>30 días</option>
-                </select>
-                <button class="btn btn-primary" type="submit">Ver</button>
-            </form>
-
             <div class="row g-3">
                 <c:forEach items="${graficos}" var="grafico">
                     <section class="col-md-6">

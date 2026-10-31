@@ -21,7 +21,7 @@ import java.util.Map;
 
 @SpringBootTest(
         properties = {
-            "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/petcare_simple_verificacion?connectionTimeZone=America/Lima",
+            "spring.datasource.url=jdbc:mysql://${PETCARE_DB_HOST:127.0.0.1}:${PETCARE_DB_PORT:3306}/petcare_simple_verificacion?connectionTimeZone=America/Lima",
             "petcare.datos-ejemplo.enabled=true"
         })
 class DatosEjemploTests {

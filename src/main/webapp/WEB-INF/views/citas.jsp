@@ -76,7 +76,6 @@
                                     </c:if>
                                 </c:forEach>
                             </select>
-                            <p class="small text-secondary">Turnos de 30 minutos, de 08:00 a 17:30. Reserva hasta 90 días por adelantado. Se calcula 15% para VIP o 10% en fin de semana para clientes regulares. No se acumulan.</p>
                             <button class="btn btn-primary" type="submit">Agendar cita</button>
                         </form>
                     </div>

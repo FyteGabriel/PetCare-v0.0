@@ -34,7 +34,6 @@ public class MascotaController {
             @RequestParam(required = false) Long editar,
             @RequestParam(required = false) Long desactivar,
             Model model) {
-        model.addAttribute("paginaActiva", "/mascotas");
         model.addAttribute("registros", mascotaService.listar());
         model.addAttribute("registro", mascotaService.buscar(editar));
         model.addAttribute("confirmar", mascotaService.buscar(desactivar));

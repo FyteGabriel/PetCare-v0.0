@@ -34,13 +34,4 @@ document.addEventListener("DOMContentLoaded", function () {
             break;
         }
     }
-
-    const contacto = document.querySelector("[data-contact-demo]");
-    if (contacto) {
-        contacto.addEventListener("submit", function (evento) {
-            evento.preventDefault();
-            document.querySelector("[data-contact-status]").textContent =
-                "Formulario de demostración. El mensaje no fue enviado.";
-        });
-    }
 });

@@ -17,7 +17,7 @@
                 <section class="col-md-5">
                     <img
                         src="${pageContext.request.contextPath}/images/cuidado.svg" class="img-fluid d-block mb-3" alt="Ilustración de un perro y un gato acompañando los datos de contacto de PetCare." width="430" height="340">
-                    <h2 class="h5">Datos de ejemplo</h2>
+                    <h2 class="h5">Datos de contacto</h2>
                     <p>
                         Teléfono: 999 999 999
                         <br>
@@ -26,18 +26,6 @@
                         Horario: lunes a domingo, 8:00 a 18:00
                     </p>
                     <a href="${pageContext.request.contextPath}/login">Ingresar al sistema</a>
-                </section>
-                <section class="col-md-7">
-                    <h2 class="h5">Formulario de contacto</h2>
-                    <p class="small text-secondary">Maqueta de demostración. No envía mensajes ni almacena datos.</p>
-                    <form action="${pageContext.request.contextPath}/contacto" method="get" data-contact-demo>
-                        <label class="form-label" for="contacto-nombre">Nombre</label>
-                        <input class="form-control mb-3" id="contacto-nombre" name="nombre" required maxlength="120">
-                        <label class="form-label" for="contacto-mensaje">Mensaje</label>
-                        <textarea class="form-control mb-3" id="contacto-mensaje" name="mensaje" required maxlength="500" rows="3"></textarea>
-                        <button class="btn btn-outline-secondary" type="submit">Probar formulario</button>
-                        <p class="small mt-2" role="status" data-contact-status></p>
-                    </form>
                 </section>
             </div>
         </main>

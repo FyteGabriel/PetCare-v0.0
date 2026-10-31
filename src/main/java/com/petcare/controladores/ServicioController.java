@@ -36,7 +36,6 @@ public class ServicioController {
             @RequestParam(required = false) Long editar,
             @RequestParam(required = false) Long desactivar,
             Model model) {
-        model.addAttribute("paginaActiva", "/servicios");
         model.addAttribute("registros", catalogoService.listar());
         model.addAttribute("registro", catalogoService.buscar(editar));
         model.addAttribute("confirmar", catalogoService.buscar(desactivar));

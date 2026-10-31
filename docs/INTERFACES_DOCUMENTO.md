@@ -5,8 +5,8 @@ El documento enumera nueve interfaces I1–I9. Inicio agrega la décima pantalla
 
 - I1: login.jsp y /login, acceso académico de demostración mediante InicioController.
 - I2: publicidad.jsp y /publicidad, consulta general, vacunación y desparasitación.
-- I3: contacto.jsp y /contacto, información y formulario demostrativo sin persistencia.
-- I4: dashboard.jsp y /dashboard, cinco indicadores y cinco series en una tabla de siete días.
+- I3: contacto.jsp y /contacto, información de contacto, sin formulario.
+- I4: dashboard.jsp y /dashboard, cinco gráficos de puntos unidos por líneas y una tabla de datos desplegable; muestra siete días por defecto.
 - I5: categorias.jsp y /categorias, nombre, descripción, estado y F01–F04.
 - I6: servicios.jsp y /servicios, categoría, nombre, descripción, precio, estado y F05–F08.
 - I7: clientes.jsp y /clientes, nombres, apellidos, teléfono, correo, VIP, estado y F09–F12.

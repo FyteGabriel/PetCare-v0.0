@@ -42,7 +42,6 @@ public class PortalClienteController {
                                                         .equalsIgnoreCase(c.getCorreo()))
                         .findFirst()
                         .orElse(null);
-        model.addAttribute("paginaActiva", "/mi-cuenta");
         model.addAttribute("cliente", cliente);
         model.addAttribute(
                 "servicios", servicios.listar().stream().filter(Servicio::isActivo).toList());
