@@ -1,23 +1,19 @@
 package com.petcare.interfaces;
 
 import com.petcare.modelos.Cita;
-
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public interface CitaDAO {
     List<Cita> listar();
-
-    Cita buscar(Long id);
-
-    Cita guardar(Cita objeto);
-
-    long contar();
-
-    long contarEstado(String estado);
-
-    boolean horarioOcupado(java.time.LocalDate fecha, String hora);
-
-    int atender(Long id, String diagnostico, java.time.LocalDateTime momento);
-
-    int cancelar(Long id);
+    Cita buscar(long id);
+    void guardar(Cita cita);
+    boolean turnoOcupado(LocalDateTime turno);
+    boolean tienePendientes(long mascotaId);
+    boolean tienePendiente(long mascotaId, long servicioId);
+    int atender(long id, String diagnostico);
+    int cancelar(long id);
+    List<Map<String, Object>> resumenDiario(LocalDate desde, LocalDate hasta);
 }

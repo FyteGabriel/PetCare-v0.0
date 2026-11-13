@@ -1,104 +1,63 @@
 package com.petcare.controladores;
 
-import com.petcare.interfaces.ClienteService;
 import com.petcare.interfaces.MascotaService;
-import com.petcare.modelos.Cliente;
-import com.petcare.modelos.Mascota;
-
-import org.springframework.dao.DataAccessException;
+import com.petcare.interfaces.ClienteService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/mascotas")
 public class MascotaController {
-
     private final MascotaService mascotaService;
-    private final ClienteService clienteService;
+    private final ClienteService clientes;
 
-    public MascotaController(MascotaService mascotaService, ClienteService clienteService) {
+    public MascotaController(MascotaService mascotaService, ClienteService clientes) {
         this.mascotaService = mascotaService;
-        this.clienteService = clienteService;
+        this.clientes = clientes;
     }
 
     @GetMapping
-    public String pantalla(
-            @RequestParam(required = false) Long editar,
-            @RequestParam(required = false) Long desactivar,
-            Model model) {
+    public String pantalla(@RequestParam(required = false) Long editar, Model model) {
         model.addAttribute("registros", mascotaService.listar());
-        model.addAttribute("registro", mascotaService.buscar(editar));
-        model.addAttribute("confirmar", mascotaService.buscar(desactivar));
-        model.addAttribute("clientes", clienteService.listar());
+        if (editar != null) model.addAttribute("registro", mascotaService.buscar(editar));
+        model.addAttribute("clientes", clientes.listar());
         return "mascotas";
     }
 
     @PostMapping("/guardar")
-    public String guardar(
-            @RequestParam String nombre,
-            @RequestParam String especie,
-            @RequestParam Long clienteId,
-            RedirectAttributes redirect) {
-        Cliente cliente = clienteService.buscar(clienteId);
-
-        Mascota mascota = new Mascota();
-        mascota.setNombre(nombre);
-        mascota.setEspecie(especie);
-        mascota.setCliente(cliente);
-        mascotaService.guardar(mascota);
+    public String guardar(@RequestParam String nombre, @RequestParam long clienteId,
+                          RedirectAttributes redirect) {
+        mascotaService.registrar(nombre, clienteId);
         redirect.addFlashAttribute("mensaje", "Mascota registrada.");
         return "redirect:/mascotas";
     }
 
     @PostMapping("/actualizar")
-    public String actualizar(
-            @RequestParam Long id,
-            @RequestParam String nombre,
-            @RequestParam String especie,
-            @RequestParam Long clienteId,
-            RedirectAttributes redirect) {
-        Mascota mascota = mascotaService.buscar(id);
-        if (mascota == null) throw new IllegalArgumentException("El registro ya no existe.");
-        Cliente cliente = clienteService.buscar(clienteId);
-
-        mascota.setNombre(nombre);
-        mascota.setEspecie(especie);
-        mascota.setCliente(cliente);
-        mascotaService.guardar(mascota);
+    public String actualizar(@RequestParam long id, @RequestParam String nombre,
+                             RedirectAttributes redirect) {
+        mascotaService.actualizar(id, nombre);
         redirect.addFlashAttribute("mensaje", "Mascota actualizada.");
         return "redirect:/mascotas";
     }
 
     @PostMapping("/desactivar")
-    public String desactivar(@RequestParam Long id, RedirectAttributes redirect) {
+    public String desactivar(@RequestParam long id, RedirectAttributes redirect) {
         mascotaService.desactivar(id);
         redirect.addFlashAttribute("mensaje", "Mascota desactivada.");
         return "redirect:/mascotas";
     }
 
-    @ExceptionHandler({
-        IllegalArgumentException.class,
-        DataAccessException.class,
-        MissingServletRequestParameterException.class,
-        MethodArgumentTypeMismatchException.class
-    })
-    public String errorFormulario(Exception error, RedirectAttributes redirect) {
-        String mensaje = "Revisa los campos del formulario y vuelve a intentarlo.";
-        if (error instanceof DataAccessException) {
-            mensaje = "No se pudo guardar el registro. Revisa sus datos e intenta nuevamente.";
-        } else if (error instanceof IllegalArgumentException
-                && !(error instanceof MethodArgumentTypeMismatchException)) {
-            mensaje = error.getMessage();
-        }
-        redirect.addFlashAttribute("error", mensaje);
+    @ExceptionHandler({IllegalArgumentException.class, DataIntegrityViolationException.class})
+    public String error(RuntimeException error, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", error instanceof IllegalArgumentException
+                ? error.getMessage() : "El registro relacionado ya no está disponible.");
         return "redirect:/mascotas";
     }
 }

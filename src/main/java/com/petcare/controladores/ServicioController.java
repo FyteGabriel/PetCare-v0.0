@@ -1,20 +1,15 @@
 package com.petcare.controladores;
 
-import com.petcare.interfaces.CatalogoService;
+import com.petcare.interfaces.ServicioService;
 import com.petcare.interfaces.CategoriaService;
-import com.petcare.modelos.Categoria;
-import com.petcare.modelos.Servicio;
-
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -22,85 +17,49 @@ import java.math.BigDecimal;
 @Controller
 @RequestMapping("/servicios")
 public class ServicioController {
+    private final ServicioService servicioService;
+    private final CategoriaService categorias;
 
-    private final CatalogoService catalogoService;
-    private final CategoriaService categoriaService;
-
-    public ServicioController(CatalogoService catalogoService, CategoriaService categoriaService) {
-        this.catalogoService = catalogoService;
-        this.categoriaService = categoriaService;
+    public ServicioController(ServicioService servicioService, CategoriaService categorias) {
+        this.servicioService = servicioService;
+        this.categorias = categorias;
     }
 
     @GetMapping
-    public String pantalla(
-            @RequestParam(required = false) Long editar,
-            @RequestParam(required = false) Long desactivar,
-            Model model) {
-        model.addAttribute("registros", catalogoService.listar());
-        model.addAttribute("registro", catalogoService.buscar(editar));
-        model.addAttribute("confirmar", catalogoService.buscar(desactivar));
-        model.addAttribute("categorias", categoriaService.listar());
+    public String pantalla(@RequestParam(required = false) Long editar, Model model) {
+        model.addAttribute("registros", servicioService.listar());
+        if (editar != null) model.addAttribute("registro", servicioService.buscar(editar));
+        model.addAttribute("categorias", categorias.listar());
         return "servicios";
     }
 
     @PostMapping("/guardar")
-    public String guardar(
-            @RequestParam String nombre,
-            @RequestParam BigDecimal precio,
-            @RequestParam Long categoriaId,
-            RedirectAttributes redirect) {
-        Categoria categoria = categoriaService.buscar(categoriaId);
-
-        Servicio servicio = new Servicio();
-        servicio.setNombre(nombre);
-        servicio.setPrecio(precio);
-        servicio.setCategoria(categoria);
-        catalogoService.guardar(servicio);
+    public String guardar(@RequestParam String nombre, @RequestParam BigDecimal precio, @RequestParam long categoriaId,
+                          RedirectAttributes redirect) {
+        servicioService.registrar(nombre, precio, categoriaId);
         redirect.addFlashAttribute("mensaje", "Servicio registrado.");
         return "redirect:/servicios";
     }
 
     @PostMapping("/actualizar")
-    public String actualizar(
-            @RequestParam Long id,
-            @RequestParam String nombre,
-            @RequestParam BigDecimal precio,
-            @RequestParam Long categoriaId,
-            RedirectAttributes redirect) {
-        Servicio servicio = catalogoService.buscar(id);
-        if (servicio == null) throw new IllegalArgumentException("El registro ya no existe.");
-        Categoria categoria = categoriaService.buscar(categoriaId);
-
-        servicio.setNombre(nombre);
-        servicio.setPrecio(precio);
-        servicio.setCategoria(categoria);
-        catalogoService.guardar(servicio);
+    public String actualizar(@RequestParam long id, @RequestParam String nombre, @RequestParam BigDecimal precio, @RequestParam long categoriaId,
+                             RedirectAttributes redirect) {
+        servicioService.actualizar(id, nombre, precio, categoriaId);
         redirect.addFlashAttribute("mensaje", "Servicio actualizado.");
         return "redirect:/servicios";
     }
 
     @PostMapping("/desactivar")
-    public String desactivar(@RequestParam Long id, RedirectAttributes redirect) {
-        catalogoService.desactivar(id);
+    public String desactivar(@RequestParam long id, RedirectAttributes redirect) {
+        servicioService.desactivar(id);
         redirect.addFlashAttribute("mensaje", "Servicio desactivado.");
         return "redirect:/servicios";
     }
 
-    @ExceptionHandler({
-        IllegalArgumentException.class,
-        DataAccessException.class,
-        MissingServletRequestParameterException.class,
-        MethodArgumentTypeMismatchException.class
-    })
-    public String errorFormulario(Exception error, RedirectAttributes redirect) {
-        String mensaje = "Revisa los campos del formulario y vuelve a intentarlo.";
-        if (error instanceof DataAccessException) {
-            mensaje = "No se pudo guardar el registro. Revisa sus datos e intenta nuevamente.";
-        } else if (error instanceof IllegalArgumentException
-                && !(error instanceof MethodArgumentTypeMismatchException)) {
-            mensaje = error.getMessage();
-        }
-        redirect.addFlashAttribute("error", mensaje);
+    @ExceptionHandler({IllegalArgumentException.class, DataIntegrityViolationException.class})
+    public String error(RuntimeException error, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", error instanceof IllegalArgumentException
+                ? error.getMessage() : "El registro relacionado ya no está disponible.");
         return "redirect:/servicios";
     }
 }

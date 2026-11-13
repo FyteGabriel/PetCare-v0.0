@@ -1,2 +1,0 @@
-spring.datasource.username=${PETCARE_DB_USER:root}
-spring.datasource.password=${PETCARE_DB_PASSWORD:}

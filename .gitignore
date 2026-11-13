@@ -29,7 +29,6 @@ target/
 *.trace.db
 
 
-# Credenciales de esta instalación
-config/local.properties
 
 .m2-repository/
+/config/local.properties

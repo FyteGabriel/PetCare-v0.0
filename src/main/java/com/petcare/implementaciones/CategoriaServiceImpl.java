@@ -3,14 +3,12 @@ package com.petcare.implementaciones;
 import com.petcare.interfaces.CategoriaDAO;
 import com.petcare.interfaces.CategoriaService;
 import com.petcare.modelos.Categoria;
-
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@Transactional(readOnly = true)
 public class CategoriaServiceImpl implements CategoriaService {
     private final CategoriaDAO categoriaDAO;
 
@@ -24,52 +22,33 @@ public class CategoriaServiceImpl implements CategoriaService {
     }
 
     @Override
-    public Categoria buscar(Long id) {
-        return id == null ? null : categoriaDAO.buscar(id);
+    public Categoria buscar(long id) {
+        return categoriaDAO.buscar(id);
     }
 
     @Override
-    public long contarActivos() {
-        return categoriaDAO.contarActivos();
+    public void registrar(String nombre) {
+        guardar(null, nombre);
     }
 
     @Override
-    @Transactional
-    public Categoria guardar(Categoria objeto) {
-        if (objeto == null) {
-            throw new IllegalArgumentException("No se recibieron datos.");
-        }
-        objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
-        if (objeto.getId() != null) {
-            Categoria existente = buscar(objeto.getId());
-            if (existente == null) {
-                throw new IllegalArgumentException("El registro ya no existe.");
-            }
-            objeto.setActivo(existente.isActivo());
-        }
-        return categoriaDAO.guardar(objeto);
+    public void actualizar(long id, String nombre) {
+        guardar(id, nombre);
     }
 
     @Override
-    @Transactional
-    public void desactivar(Long id) {
-        Categoria objeto = buscar(id);
-        if (objeto == null) {
-            throw new IllegalArgumentException("El registro ya no existe.");
+    public void eliminar(long id) {
+        try {
+            categoriaDAO.eliminar(id);
+        } catch (DataIntegrityViolationException error) {
+            throw new IllegalArgumentException("La categoría tiene servicios asociados.");
         }
-        objeto.setActivo(false);
-        categoriaDAO.guardar(objeto);
     }
 
-    private String validarTexto(String valor, int maximo, String campo) {
-        if (valor == null || valor.isBlank() || valor.trim().length() > maximo) {
-            throw new IllegalArgumentException(
-                    "Revisa "
-                            + campo
-                            + ": es obligatorio y admite hasta "
-                            + maximo
-                            + " caracteres.");
+    private void guardar(Long id, String nombre) {
+        if (nombre == null || nombre.isBlank() || nombre.trim().length() > 120) {
+            throw new IllegalArgumentException("Ingresa un nombre de hasta 120 caracteres.");
         }
-        return valor.trim();
+        categoriaDAO.guardar(new Categoria(id, nombre.trim()));
     }
 }

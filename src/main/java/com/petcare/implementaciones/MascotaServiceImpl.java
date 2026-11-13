@@ -1,25 +1,27 @@
 package com.petcare.implementaciones;
 
-import com.petcare.interfaces.ClienteService;
 import com.petcare.interfaces.MascotaDAO;
+import com.petcare.interfaces.ClienteDAO;
+import com.petcare.interfaces.CitaDAO;
 import com.petcare.interfaces.MascotaService;
 import com.petcare.modelos.Cliente;
 import com.petcare.modelos.Mascota;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@Transactional(readOnly = true)
 public class MascotaServiceImpl implements MascotaService {
     private final MascotaDAO mascotaDAO;
-    private final ClienteService clienteService;
+    private final ClienteDAO clienteDAO;
+    private final CitaDAO citaDAO;
 
-    public MascotaServiceImpl(MascotaDAO mascotaDAO, ClienteService clienteService) {
+    public MascotaServiceImpl(MascotaDAO mascotaDAO, ClienteDAO clienteDAO, CitaDAO citaDAO) {
         this.mascotaDAO = mascotaDAO;
-        this.clienteService = clienteService;
+        this.clienteDAO = clienteDAO;
+        this.citaDAO = citaDAO;
     }
 
     @Override
@@ -28,59 +30,38 @@ public class MascotaServiceImpl implements MascotaService {
     }
 
     @Override
-    public Mascota buscar(Long id) {
-        return id == null ? null : mascotaDAO.buscar(id);
+    public Mascota buscar(long id) {
+        return mascotaDAO.buscar(id);
     }
 
     @Override
-    public long contarActivos() {
-        return mascotaDAO.contarActivos();
+    public void registrar(String nombre, long clienteId) {
+        guardar(null, nombre, clienteId);
     }
 
     @Override
-    @Transactional
-    public Mascota guardar(Mascota objeto) {
-        if (objeto == null) {
-            throw new IllegalArgumentException("No se recibieron datos.");
-        }
-        objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
-        objeto.setEspecie(validarTexto(objeto.getEspecie(), 80, "la especie"));
-        Long relacionadoId = objeto.getCliente() == null ? null : objeto.getCliente().getId();
-        Cliente cliente = relacionadoId == null ? null : clienteService.buscar(relacionadoId);
-        if (cliente == null || !cliente.isActivo()) {
-            throw new IllegalArgumentException("Selecciona un dueño activo.");
-        }
-        objeto.setCliente(cliente);
-        if (objeto.getId() != null) {
-            Mascota existente = buscar(objeto.getId());
-            if (existente == null) {
-                throw new IllegalArgumentException("El registro ya no existe.");
-            }
-            objeto.setActivo(existente.isActivo());
-        }
-        return mascotaDAO.guardar(objeto);
+    public void actualizar(long id, String nombre) {
+        Mascota mascota = mascotaDAO.buscar(id);
+        if (mascota == null) throw new IllegalArgumentException("La mascota ya no existe.");
+        guardar(id, nombre, mascota.getCliente().getId());
     }
 
     @Override
-    @Transactional
-    public void desactivar(Long id) {
-        Mascota objeto = buscar(id);
-        if (objeto == null) {
-            throw new IllegalArgumentException("El registro ya no existe.");
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void desactivar(long id) {
+        if (!mascotaDAO.bloquear(id)) throw new IllegalArgumentException("La mascota ya no existe.");
+        if (citaDAO.tienePendientes(id)) {
+            throw new IllegalArgumentException("La mascota tiene citas pendientes. Atiéndelas o cancélalas primero.");
         }
-        objeto.setActivo(false);
-        mascotaDAO.guardar(objeto);
+        mascotaDAO.desactivar(id);
     }
 
-    private String validarTexto(String valor, int maximo, String campo) {
-        if (valor == null || valor.isBlank() || valor.trim().length() > maximo) {
-            throw new IllegalArgumentException(
-                    "Revisa "
-                            + campo
-                            + ": es obligatorio y admite hasta "
-                            + maximo
-                            + " caracteres.");
+    private void guardar(Long id, String nombre, long clienteId) {
+        if (nombre == null || nombre.isBlank() || nombre.trim().length() > 120) {
+            throw new IllegalArgumentException("Ingresa un nombre de hasta 120 caracteres.");
         }
-        return valor.trim();
+        Cliente cliente = clienteDAO.buscar(clienteId);
+        if (cliente == null) throw new IllegalArgumentException("Elige un cliente registrado.");
+        mascotaDAO.guardar(new Mascota(id, nombre.trim(), true, cliente));
     }
 }

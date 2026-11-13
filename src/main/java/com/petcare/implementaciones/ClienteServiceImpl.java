@@ -3,14 +3,12 @@ package com.petcare.implementaciones;
 import com.petcare.interfaces.ClienteDAO;
 import com.petcare.interfaces.ClienteService;
 import com.petcare.modelos.Cliente;
-
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@Transactional(readOnly = true)
 public class ClienteServiceImpl implements ClienteService {
     private final ClienteDAO clienteDAO;
 
@@ -24,70 +22,33 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
-    public Cliente buscar(Long id) {
-        return id == null ? null : clienteDAO.buscar(id);
+    public Cliente buscar(long id) {
+        return clienteDAO.buscar(id);
     }
 
     @Override
-    public long contarActivos() {
-        return clienteDAO.contarActivos();
+    public void registrar(String nombre, boolean vip) {
+        guardar(null, nombre, vip);
     }
 
     @Override
-    @Transactional
-    public Cliente guardar(Cliente objeto) {
-        if (objeto == null) {
-            throw new IllegalArgumentException("No se recibieron datos.");
-        }
-        objeto.setNombre(validarTexto(objeto.getNombre(), 120, "el nombre"));
-        objeto.setTelefono(validarTexto(objeto.getTelefono(), 30, "el teléfono"));
-        objeto.setCorreo(validarCorreo(objeto.getCorreo()).toLowerCase(java.util.Locale.ROOT));
-        if (!objeto.getTelefono().matches("9[0-9]{8}")) {
-            throw new IllegalArgumentException(
-                    "El celular debe tener nueve dígitos y empezar con 9.");
-        }
-        if (clienteDAO.existeCorreo(
-                objeto.getCorreo(), objeto.getId() == null ? -1L : objeto.getId())) {
-            throw new IllegalArgumentException("Ya existe un cliente con ese correo.");
-        }
-        if (objeto.getId() != null) {
-            Cliente existente = buscar(objeto.getId());
-            if (existente == null) {
-                throw new IllegalArgumentException("El registro ya no existe.");
-            }
-            objeto.setActivo(existente.isActivo());
-        }
-        return clienteDAO.guardar(objeto);
+    public void actualizar(long id, String nombre, boolean vip) {
+        guardar(id, nombre, vip);
     }
 
     @Override
-    @Transactional
-    public void desactivar(Long id) {
-        Cliente objeto = buscar(id);
-        if (objeto == null) {
-            throw new IllegalArgumentException("El registro ya no existe.");
+    public void eliminar(long id) {
+        try {
+            clienteDAO.eliminar(id);
+        } catch (DataIntegrityViolationException error) {
+            throw new IllegalArgumentException("El cliente tiene mascotas asociadas.");
         }
-        objeto.setActivo(false);
-        clienteDAO.guardar(objeto);
     }
 
-    private String validarTexto(String valor, int maximo, String campo) {
-        if (valor == null || valor.isBlank() || valor.trim().length() > maximo) {
-            throw new IllegalArgumentException(
-                    "Revisa "
-                            + campo
-                            + ": es obligatorio y admite hasta "
-                            + maximo
-                            + " caracteres.");
+    private void guardar(Long id, String nombre, boolean vip) {
+        if (nombre == null || nombre.isBlank() || nombre.trim().length() > 120) {
+            throw new IllegalArgumentException("Ingresa un nombre de hasta 120 caracteres.");
         }
-        return valor.trim();
-    }
-
-    private String validarCorreo(String valor) {
-        String correo = validarTexto(valor, 180, "el correo");
-        if (!correo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-            throw new IllegalArgumentException("Ingresa un correo válido.");
-        }
-        return correo;
+        clienteDAO.guardar(new Cliente(id, nombre.trim(), vip));
     }
 }

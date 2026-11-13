@@ -1,19 +1,17 @@
 package com.petcare.interfaces;
 
 import com.petcare.modelos.Cita;
-
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public interface CitaService {
     List<Cita> listar();
-
-    Cita buscar(Long id);
-
-    Cita guardar(Cita cita);
-
-    long contarEstado(String estado);
-
-    void atender(Long id, String diagnostico);
-
-    void cancelar(Long id);
+    Cita buscar(long id);
+    BigDecimal agendar(long mascotaId, long servicioId, LocalDateTime turno);
+    void atender(long id, String diagnostico);
+    void cancelar(long id);
+    List<Map<String, Object>> resumenDiario(LocalDate desde, LocalDate hasta);
 }

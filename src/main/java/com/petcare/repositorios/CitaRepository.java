@@ -6,45 +6,32 @@ import com.petcare.modelos.Cita;
 import com.petcare.modelos.Cliente;
 import com.petcare.modelos.Mascota;
 import com.petcare.modelos.Servicio;
-
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class CitaRepository implements CitaDAO {
+    private static final String CONSULTA = """
+            SELECT a.id, a.fecha_hora, a.estado, a.diagnostico, a.monto_final,
+                   m.id AS mascota_id, m.nombre AS mascota, m.activo AS mascota_activa,
+                   c.id AS cliente_id, c.nombre AS cliente, c.vip,
+                   s.id AS servicio_id, s.nombre AS servicio, s.precio, s.activo AS servicio_activo,
+                   k.id AS categoria_id, k.nombre AS categoria
+            FROM citas a
+            JOIN mascotas m ON m.id = a.mascota_id
+            JOIN clientes c ON c.id = m.cliente_id
+            JOIN servicios s ON s.id = a.servicio_id
+            JOIN categorias k ON k.id = s.categoria_id
+            """;
+
     private final JdbcTemplate jdbc;
-    private static final String CONSULTA =
-            """
-SELECT t.*,
-       m.id AS m_id,
-       m.nombre AS m_nombre,
-       m.especie AS m_especie,
-       m.activo AS m_activo,
-       c.id AS c_id,
-       c.nombre AS c_nombre,
-       c.telefono AS c_telefono,
-       c.correo AS c_correo,
-       c.vip AS c_vip,
-       c.activo AS c_activo,
-       s.id AS s_id,
-       s.nombre AS s_nombre,
-       s.precio AS s_precio,
-       s.activo AS s_activo,
-       k.id AS k_id,
-       k.nombre AS k_nombre,
-       k.activo AS k_activo
-FROM citas t
-JOIN mascotas m ON m.id = t.mascota_id
-JOIN clientes c ON c.id = m.cliente_id
-JOIN servicios s ON s.id = t.servicio_id
-JOIN categorias k ON k.id = s.categoria_id
-""";
 
     public CitaRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -52,127 +39,84 @@ JOIN categorias k ON k.id = s.categoria_id
 
     @Override
     public List<Cita> listar() {
-        return jdbc.query(CONSULTA + " ORDER BY t.id", this::mapear);
+        return jdbc.query(CONSULTA + " ORDER BY a.fecha_hora DESC, a.id DESC", this::mapear);
     }
 
     @Override
-    public Cita buscar(Long id) {
-        if (id == null) return null;
-        List<Cita> lista = jdbc.query(CONSULTA + " WHERE t.id = ?", this::mapear, id);
-        return lista.isEmpty() ? null : lista.get(0);
+    public Cita buscar(long id) {
+        var filas = jdbc.query(CONSULTA + " WHERE a.id = ?", this::mapear, id);
+        return filas.isEmpty() ? null : filas.get(0);
     }
 
     @Override
-    public Cita guardar(Cita objeto) {
-        if (objeto.getId() == null) {
-            GeneratedKeyHolder clave = new GeneratedKeyHolder();
-            jdbc.update(
-                    conexion -> {
-                        var sentencia =
-                                conexion.prepareStatement(
-                                        "INSERT INTO citas (fecha_hora, motivo, estado, mascota_id,"
-                                            + " servicio_id, diagnostico, monto_final) VALUES (?,"
-                                            + " ?, ?, ?, ?, ?, ?)",
-                                        Statement.RETURN_GENERATED_KEYS);
-                        sentencia.setObject(1, objeto.getFechaHora());
-                        sentencia.setObject(2, objeto.getMotivo());
-                        sentencia.setObject(3, objeto.getEstado());
-                        sentencia.setObject(4, objeto.getMascota().getId());
-                        sentencia.setObject(5, objeto.getServicio().getId());
-                        sentencia.setObject(6, objeto.getDiagnostico());
-                        sentencia.setObject(7, objeto.getMontoFinal());
-                        return sentencia;
-                    },
-                    clave);
-            objeto.setId(clave.getKey().longValue());
-        } else {
-            jdbc.update(
-                    "UPDATE citas SET fecha_hora = ?, motivo = ?, estado = ?, mascota_id = ?,"
-                        + " servicio_id = ?, diagnostico = ?, monto_final = ? WHERE id = ?",
-                    objeto.getFechaHora(),
-                    objeto.getMotivo(),
-                    objeto.getEstado(),
-                    objeto.getMascota().getId(),
-                    objeto.getServicio().getId(),
-                    objeto.getDiagnostico(),
-                    objeto.getMontoFinal(),
-                    objeto.getId());
-        }
-        return objeto;
+    public void guardar(Cita cita) {
+        jdbc.update("""
+                INSERT INTO citas (mascota_id, servicio_id, fecha_hora, estado, diagnostico, monto_final)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, cita.getMascota().getId(), cita.getServicio().getId(), cita.getFechaHora(),
+                cita.getEstado(), cita.getDiagnostico(), cita.getMontoFinal());
     }
 
     @Override
-    public long contar() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM citas", Long.class);
+    public boolean turnoOcupado(LocalDateTime turno) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM citas WHERE turno_ocupado = ?", Long.class, turno) > 0;
     }
 
     @Override
-    public long contarEstado(String estado) {
-        return jdbc.queryForObject(
-                "SELECT COUNT(*) FROM citas WHERE estado = ?", Long.class, estado);
+    public boolean tienePendientes(long mascotaId) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM citas WHERE mascota_id = ? AND estado = 'PROGRAMADA'
+                """, Long.class, mascotaId) > 0;
     }
 
     @Override
-    public boolean horarioOcupado(java.time.LocalDate fecha, String hora) {
-        return jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM citas WHERE fecha_hora = ? AND estado = 'PROGRAMADA'",
-                        Long.class,
-                        fecha.atTime(java.time.LocalTime.parse(hora)))
-                > 0;
+    public boolean tienePendiente(long mascotaId, long servicioId) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM citas WHERE mascota_id = ? AND servicio_id = ? AND estado = 'PROGRAMADA'
+                """, Long.class, mascotaId, servicioId) > 0;
     }
 
     @Override
-    public int atender(Long id, String diagnostico, java.time.LocalDateTime ahora) {
-        return jdbc.update(
-                "UPDATE citas SET estado = 'ATENDIDA', diagnostico = ? WHERE id = ? AND estado ="
-                    + " 'PROGRAMADA' AND fecha_hora <= ?",
-                diagnostico,
-                id,
-                ahora);
+    public int atender(long id, String diagnostico) {
+        return jdbc.update("""
+                UPDATE citas SET estado = 'ATENDIDA', diagnostico = ? WHERE id = ? AND estado = 'PROGRAMADA'
+                """, diagnostico, id);
     }
 
     @Override
-    public int cancelar(Long id) {
-        return jdbc.update(
-                "UPDATE citas SET estado = 'CANCELADA' WHERE id = ? AND estado = 'PROGRAMADA'", id);
+    public int cancelar(long id) {
+        return jdbc.update("UPDATE citas SET estado = 'CANCELADA' WHERE id = ? AND estado = 'PROGRAMADA'", id);
+    }
+
+    @Override
+    public List<Map<String, Object>> resumenDiario(LocalDate desde, LocalDate hasta) {
+        return jdbc.queryForList("""
+                SELECT DATE(a.fecha_hora) AS fecha, COUNT(*) AS citas,
+                       SUM(a.estado = 'PROGRAMADA') AS programadas,
+                       SUM(a.estado = 'ATENDIDA') AS atendidas,
+                       SUM(a.estado = 'CANCELADA') AS canceladas,
+                       SUM(CASE WHEN a.estado = 'ATENDIDA' THEN a.monto_final ELSE 0 END) AS monto,
+                       COUNT(DISTINCT CASE WHEN a.estado = 'ATENDIDA' THEN a.mascota_id END) AS mascotas,
+                       COUNT(DISTINCT m.cliente_id) AS clientes,
+                       COUNT(DISTINCT a.servicio_id) AS servicios,
+                       COUNT(DISTINCT s.categoria_id) AS categorias
+                FROM citas a
+                JOIN mascotas m ON m.id = a.mascota_id
+                JOIN servicios s ON s.id = a.servicio_id
+                WHERE a.fecha_hora >= ? AND a.fecha_hora < ?
+                GROUP BY DATE(a.fecha_hora) ORDER BY fecha
+                """, desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay());
     }
 
     private Cita mapear(ResultSet rs, int fila) throws SQLException {
-        Categoria categoria =
-                new Categoria(
-                        rs.getLong("k_id"), rs.getString("k_nombre"), rs.getBoolean("k_activo"));
-        Servicio servicio =
-                new Servicio(
-                        rs.getLong("s_id"),
-                        rs.getString("s_nombre"),
-                        rs.getBigDecimal("s_precio"),
-                        rs.getBoolean("s_activo"),
-                        categoria);
-        Cliente cliente =
-                new Cliente(
-                        rs.getLong("c_id"),
-                        rs.getString("c_nombre"),
-                        rs.getString("c_telefono"),
-                        rs.getString("c_correo"),
-                        rs.getBoolean("c_vip"),
-                        rs.getBoolean("c_activo"));
-        Mascota mascota =
-                new Mascota(
-                        rs.getLong("m_id"),
-                        rs.getString("m_nombre"),
-                        rs.getString("m_especie"),
-                        rs.getBoolean("m_activo"),
-                        cliente);
-        var momento = rs.getTimestamp("fecha_hora").toLocalDateTime();
-        return new Cita(
-                rs.getLong("id"),
-                momento.toLocalDate(),
-                momento.toLocalTime().toString(),
-                rs.getString("motivo"),
-                rs.getString("estado"),
-                mascota,
-                servicio,
-                rs.getString("diagnostico"),
-                rs.getBigDecimal("monto_final"));
+        Cliente cliente = new Cliente(rs.getLong("cliente_id"), rs.getString("cliente"), rs.getBoolean("vip"));
+        Mascota mascota = new Mascota(rs.getLong("mascota_id"), rs.getString("mascota"),
+                rs.getBoolean("mascota_activa"), cliente);
+        Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"));
+        Servicio servicio = new Servicio(rs.getLong("servicio_id"), rs.getString("servicio"),
+                rs.getBigDecimal("precio"), rs.getBoolean("servicio_activo"), categoria);
+        return new Cita(rs.getLong("id"), rs.getObject("fecha_hora", LocalDateTime.class),
+                rs.getString("estado"), rs.getString("diagnostico"), rs.getBigDecimal("monto_final"),
+                mascota, servicio);
     }
 }

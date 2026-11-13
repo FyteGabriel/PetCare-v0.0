@@ -3,28 +3,20 @@ package com.petcare.repositorios;
 import com.petcare.interfaces.ServicioDAO;
 import com.petcare.modelos.Categoria;
 import com.petcare.modelos.Servicio;
-
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 @Repository
 public class ServicioRepository implements ServicioDAO {
+    private static final String CONSULTA = """
+            SELECT s.id, s.nombre, s.precio, s.activo, c.id AS categoria_id, c.nombre AS categoria
+            FROM servicios s JOIN categorias c ON c.id = s.categoria_id
+            """;
     private final JdbcTemplate jdbc;
-    private static final String CONSULTA =
-            """
-SELECT t.*,
-       k.id AS k_id,
-       k.nombre AS k_nombre,
-       k.activo AS k_activo
-FROM servicios t
-JOIN categorias k ON k.id = t.categoria_id
-""";
 
     public ServicioRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -32,68 +24,40 @@ JOIN categorias k ON k.id = t.categoria_id
 
     @Override
     public List<Servicio> listar() {
-        return jdbc.query(CONSULTA + " ORDER BY t.id", this::mapear);
+        return jdbc.query(CONSULTA + " ORDER BY s.id", this::mapear);
     }
 
     @Override
-    public Servicio buscar(Long id) {
-        if (id == null) return null;
-        List<Servicio> lista = jdbc.query(CONSULTA + " WHERE t.id = ?", this::mapear, id);
-        return lista.isEmpty() ? null : lista.get(0);
+    public Servicio buscar(long id) {
+        var filas = jdbc.query(CONSULTA + " WHERE s.id = ?", this::mapear, id);
+        return filas.isEmpty() ? null : filas.get(0);
     }
 
     @Override
-    public Servicio guardar(Servicio objeto) {
-        if (objeto.getId() == null) {
-            GeneratedKeyHolder clave = new GeneratedKeyHolder();
-            jdbc.update(
-                    conexion -> {
-                        var sentencia =
-                                conexion.prepareStatement(
-                                        "INSERT INTO servicios (nombre, precio, activo,"
-                                            + " categoria_id) VALUES (?, ?, ?, ?)",
-                                        Statement.RETURN_GENERATED_KEYS);
-                        sentencia.setObject(1, objeto.getNombre());
-                        sentencia.setObject(2, objeto.getPrecio());
-                        sentencia.setObject(3, objeto.isActivo());
-                        sentencia.setObject(4, objeto.getCategoria().getId());
-                        return sentencia;
-                    },
-                    clave);
-            objeto.setId(clave.getKey().longValue());
-        } else {
-            jdbc.update(
-                    "UPDATE servicios SET nombre = ?, precio = ?, activo = ?, categoria_id = ?"
-                        + " WHERE id = ?",
-                    objeto.getNombre(),
-                    objeto.getPrecio(),
-                    objeto.isActivo(),
-                    objeto.getCategoria().getId(),
-                    objeto.getId());
+    public void guardar(Servicio r) {
+        if (r.getId() == null) {
+            jdbc.update("INSERT INTO servicios (nombre, precio, activo, categoria_id) VALUES (?, ?, true, ?)", r.getNombre(), r.getPrecio(), r.getCategoria().getId());
+        } else if (jdbc.update("UPDATE servicios SET nombre = ?, precio = ?, categoria_id = ? WHERE id = ?",
+                r.getNombre(), r.getPrecio(), r.getCategoria().getId(), r.getId()) == 0) {
+            throw new IllegalArgumentException("El registro ya no existe.");
         }
-        return objeto;
     }
 
     @Override
-    public long contar() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM servicios", Long.class);
+    public void desactivar(long id) {
+        if (jdbc.update("UPDATE servicios SET activo = false WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("El registro ya no existe.");
+        }
     }
 
     @Override
-    public long contarActivos() {
-        return jdbc.queryForObject(
-                "SELECT COUNT(*) FROM servicios WHERE activo = true", Long.class);
+    public boolean bloquear(long id) {
+        return !jdbc.queryForList("SELECT id FROM servicios WHERE id = ? FOR UPDATE", Long.class, id).isEmpty();
     }
 
     private Servicio mapear(ResultSet rs, int fila) throws SQLException {
-        Categoria categoria =
-                new Categoria(
-                        rs.getLong("k_id"), rs.getString("k_nombre"), rs.getBoolean("k_activo"));
-        return new Servicio(
-                rs.getLong("id"),
-                rs.getString("nombre"),
-                rs.getBigDecimal("precio"),
-                rs.getBoolean("activo"),
-                categoria);
+        Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"));
+        return new Servicio(rs.getLong("id"), rs.getString("nombre"), rs.getBigDecimal("precio"),
+                rs.getBoolean("activo"), categoria);
     }
 }
