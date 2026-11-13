@@ -1,17 +1,19 @@
 # PetCare
 
-Sistema de citas veterinarias con Java 17, Spring Boot, JdbcTemplate, MySQL, JSP, Bootstrap 5 y JavaScript. El informe vigente está en [Google Docs](https://docs.google.com/document/d/1k5WFpM7O5uftDIuuhUokTbaf4si9dCwyNQTJuYLpgjU/edit).
+Sistema de citas veterinarias con Java, Spring Boot, JdbcTemplate, MySQL, JSP, Bootstrap 5 y JavaScript. El informe vigente está en [Google Docs](https://docs.google.com/document/d/1k5WFpM7O5uftDIuuhUokTbaf4si9dCwyNQTJuYLpgjU/edit).
 
 ## Ejecutar desde IntelliJ IDEA
 
 1. En XAMPP, inicia **MySQL**. Apache solo hace falta si vas a usar phpMyAdmin.
 2. Ejecuta `scripts/crear-base.sql` en MySQL. Crea `petcare_agenda` para el programa y `petcare_agenda_pruebas` para Maven. Puedes importar el archivo desde phpMyAdmin.
-3. Abre la carpeta con `pom.xml` en IntelliJ y selecciona JDK 17. Ejecuta la configuración **PetCare** o el objetivo Maven `spring-boot:run`.
+3. Abre la carpeta con `pom.xml` en IntelliJ. Selecciona un JDK compatible (17 a 24, se recomienda 17 o 21) como **Project SDK** y como JRE de **Maven Runner**. En **Settings > Build Tools > Maven**, selecciona **Use Maven Wrapper** y deja desmarcada la opción **Override** de Local repository. Ejecuta la configuración **PetCare** o el objetivo Maven `spring-boot:run`.
 4. Abre [localhost:8080](http://localhost:8080) y entra con **admin / admin**.
 
-La configuración por defecto usa el usuario local `root` de XAMPP, contraseña vacía y puerto 3306. Si tu instalación usa otros valores, define `PETCARE_DB_USER`, `PETCARE_DB_PASSWORD` y `PETCARE_DB_PORT` en IntelliJ. El proyecto también admite `PETCARE_DB_HOST` y `PETCARE_DB_NAME`.
+El proyecto compila para Java 17 y usa Maven 3.9.9 a través del Wrapper. No hace falta instalar Maven. En el primer uso, el Wrapper y Maven descargan lo necesario. En terminal, verifica el JDK con `java -version` y configura `JAVA_HOME` si apunta a una versión distinta.
 
-En PowerShell, puedes ejecutar `.\mvnw.cmd spring-boot:run` y comprobar el proyecto con `.\mvnw.cmd clean verify`. Las pruebas escriben solo en `petcare_agenda_pruebas`. La aplicación crea las tablas al arrancar y carga cinco ejemplos por entidad cuando todas están vacías. Si quieres iniciar sin ejemplos, define `PETCARE_DATOS_EJEMPLO=false`.
+El archivo incluido `config/local.properties` usa el usuario local `root` de XAMPP, contraseña vacía y puerto 3306. Si tu instalación usa otros valores, define `PETCARE_DB_USER`, `PETCARE_DB_PASSWORD` y `PETCARE_DB_PORT` en IntelliJ. El proyecto también admite `PETCARE_DB_HOST` y `PETCARE_DB_NAME`.
+
+En PowerShell, puedes ejecutar `.\mvnw.cmd spring-boot:run` y comprobar el proyecto con `.\mvnw.cmd clean verify`. Para compilar y arrancar en un solo paso, ejecuta `.\scripts\Iniciar-PetCare.ps1`. En Linux y macOS usa `./mvnw spring-boot:run`. Las pruebas escriben solo en `petcare_agenda_pruebas`. La aplicación crea las tablas al arrancar y carga cinco ejemplos por entidad cuando todas están vacías. Si quieres iniciar sin ejemplos, define `PETCARE_DATOS_EJEMPLO=false`.
 
 La base anterior `petcare` se conserva. Esta versión usa el esquema simplificado de `petcare_agenda`.
 
