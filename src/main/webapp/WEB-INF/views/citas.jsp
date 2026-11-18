@@ -51,37 +51,27 @@
             <a class="btn btn-link px-0" href="${pageContext.request.contextPath}/citas">Volver a la agenda</a>
         </section>
     </c:if>
-    <div class="table-responsive rounded border bg-white">
-        <table class="table table-sm table-striped align-middle mb-0">
-            <thead class="table-light"><tr>
-                <th scope="col">Turno</th><th scope="col">Mascota</th><th scope="col">Servicio</th>
-                <th scope="col">Monto S/</th><th scope="col">Estado</th>
-                <th scope="col">Acciones</th>
-            </tr></thead>
-            <tbody>
-                <c:if test="${empty registros}"><tr><td colspan="6">No hay citas.</td></tr></c:if>
-                <c:forEach items="${registros}" var="cita">
-                    <tr>
-                        <td class="text-nowrap">${cita.turno}</td>
-                        <td><c:out value="${cita.mascota.nombre}"/></td>
-                        <td><c:out value="${cita.servicio.nombre}"/></td>
-                        <td>${cita.montoFinal}</td>
-                        <td><span class="badge text-bg-${cita.estado == 'ATENDIDA' ? 'success' : cita.estado == 'CANCELADA' ? 'secondary' : 'primary'}">${cita.estado}</span></td>
-                        <td>
-                            <c:if test="${cita.estado != 'PROGRAMADA'}">
-                                <a class="btn btn-sm btn-outline-secondary" href="?editar=${cita.id}">Ver</a>
-                            </c:if>
-                            <c:if test="${cita.estado == 'PROGRAMADA'}">
-                                <a class="btn btn-sm btn-outline-primary mb-1" href="?editar=${cita.id}">Atender</a>
-                                <form class="d-inline" action="${pageContext.request.contextPath}/citas/cancelar" method="post">
-                                    <input type="hidden" name="id" value="${cita.id}">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('¿Cancelar esta cita?')">Cancelar</button>
-                                </form>
-                            </c:if>
-                        </td>
-                    </tr>
-                </c:forEach>
-            </tbody>
-        </table>
-    </div>
+    <pet:tabla columnas="Turno|Mascota|Servicio|Monto S/|Estado|Acciones" vacia="${empty registros}" mensajeVacio="No hay citas.">
+        <c:forEach items="${registros}" var="cita">
+            <tr>
+                <td class="text-nowrap">${cita.turno}</td>
+                <td><c:out value="${cita.mascota.nombre}"/></td>
+                <td><c:out value="${cita.servicio.nombre}"/></td>
+                <td>${cita.montoFinal}</td>
+                <td><span class="badge text-bg-${cita.estado == 'ATENDIDA' ? 'success' : cita.estado == 'CANCELADA' ? 'secondary' : 'primary'}">${cita.estado}</span></td>
+                <td>
+                    <c:choose>
+                        <c:when test="${cita.estado == 'PROGRAMADA'}">
+                            <a class="btn btn-sm btn-outline-primary mb-1" href="?editar=${cita.id}">Atender</a>
+                            <pet:accion ruta="/citas/cancelar" id="${cita.id}" texto="Cancelar"
+                                        confirmacion="¿Cancelar esta cita?"/>
+                        </c:when>
+                        <c:otherwise>
+                            <a class="btn btn-sm btn-outline-secondary" href="?editar=${cita.id}">Ver</a>
+                        </c:otherwise>
+                    </c:choose>
+                </td>
+            </tr>
+        </c:forEach>
+    </pet:tabla>
 </pet:pagina>
