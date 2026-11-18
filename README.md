@@ -2,6 +2,18 @@
 
 Sistema de citas veterinarias con Java, Spring Boot, JdbcTemplate, MySQL, JSP, Bootstrap 5 y JavaScript. El informe vigente está en [Google Docs](https://docs.google.com/document/d/1k5WFpM7O5uftDIuuhUokTbaf4si9dCwyNQTJuYLpgjU/edit).
 
+## Arranque automático en Windows con XAMPP
+
+Desde la carpeta del repositorio, ejecuta en PowerShell:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Iniciar-PetCare.ps1
+```
+
+El script inicia MySQL de XAMPP si hace falta, abre el panel de XAMPP y ejecuta `scripts/crear-base.sql` para crear `petcare_agenda` y `petcare_agenda_pruebas` cuando no existen. Luego ejecuta `clean install` con las pruebas y, si termina correctamente, `spring-boot:run`. Abre [localhost:8080](http://localhost:8080) e inicia sesión con **admin / admin**. Detén PetCare con **Ctrl+C** y administra MySQL desde el panel de XAMPP.
+
+Si XAMPP está en otra carpeta, agrega `-Xampp "D:\xampp"` al comando. Para cambiar el puerto HTTP de PetCare, agrega `-Puerto 8081`. El script usa MySQL local y toma el puerto, el usuario y la clave de `PETCARE_DB_PORT`, `PETCARE_DB_USER` y `PETCARE_DB_PASSWORD` cuando están definidos.
+
 ## Ejecutar desde IntelliJ IDEA
 
 1. En XAMPP, inicia **MySQL**. Apache solo hace falta si vas a usar phpMyAdmin.
@@ -13,7 +25,7 @@ Spring Boot 4.0.9 permite usar JDK 25 o 26 para compilar y ejecutar PetCare. El 
 
 El archivo incluido `config/local.properties` usa el usuario local `root` de XAMPP, contraseña vacía y puerto 3306. Si tu instalación usa otros valores, define `PETCARE_DB_USER`, `PETCARE_DB_PASSWORD` y `PETCARE_DB_PORT` en IntelliJ. El proyecto también admite `PETCARE_DB_HOST` y `PETCARE_DB_NAME`.
 
-En PowerShell, puedes ejecutar `.\mvnw.cmd spring-boot:run` y comprobar el proyecto con `.\mvnw.cmd clean verify`. Para compilar y arrancar en un solo paso, ejecuta `.\scripts\Iniciar-PetCare.ps1`. En Linux y macOS usa `./mvnw spring-boot:run`. Las pruebas escriben solo en `petcare_agenda_pruebas`. La aplicación crea las tablas al arrancar y carga cinco ejemplos por entidad cuando todas están vacías. Si quieres iniciar sin ejemplos, define `PETCARE_DATOS_EJEMPLO=false`.
+En PowerShell, puedes ejecutar `.\mvnw.cmd spring-boot:run` y comprobar el proyecto con `.\mvnw.cmd clean verify`. En Linux y macOS usa `./mvnw spring-boot:run`. Las pruebas escriben solo en `petcare_agenda_pruebas`. La aplicación crea las tablas al arrancar y carga cinco ejemplos por entidad cuando todas están vacías. Si quieres iniciar sin ejemplos, define `PETCARE_DATOS_EJEMPLO=false`.
 
 La base anterior `petcare` se conserva. Esta versión usa el esquema simplificado de `petcare_agenda`.
 
