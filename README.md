@@ -14,6 +14,8 @@ El script inicia MySQL de XAMPP si hace falta, abre el panel de XAMPP y ejecuta 
 
 Si XAMPP está en otra carpeta, agrega `-Xampp "D:\xampp"` al comando. Para cambiar el puerto HTTP de PetCare, agrega `-Puerto 8081`. El script usa MySQL local y toma el puerto, el usuario y la clave de `PETCARE_DB_PORT`, `PETCARE_DB_USER` y `PETCARE_DB_PASSWORD` cuando están definidos.
 
+Si Maven muestra `PKIX path building failed` al descargar dependencias, el script reintenta con el almacén de certificados de Windows. Si el reintento también falla, solicita al soporte de la red que compruebe el certificado institucional antes de volver a ejecutar el script.
+
 ## Ejecutar desde IntelliJ IDEA
 
 1. En XAMPP, inicia **MySQL**. Apache solo hace falta si vas a usar phpMyAdmin.

@@ -19,6 +19,7 @@ function Test-PuertoMySql([int]$PuertoMySql) {
     }
 }
 
+$mavenOptsOriginal = $env:MAVEN_OPTS
 Push-Location -LiteralPath (Split-Path $PSScriptRoot)
 try {
     if ($env:PETCARE_DB_HOST -and $env:PETCARE_DB_HOST -notin @('localhost', '127.0.0.1')) {
@@ -83,7 +84,14 @@ try {
     }
 
     Write-Host 'Ejecutando Maven clean install, incluidas las pruebas...'
-    & .\mvnw.cmd clean install
+    & .\mvnw.cmd clean install | Tee-Object -Variable salidaMaven
+    if ($LASTEXITCODE -ne 0 -and
+            ($salidaMaven -match 'PKIX path building failed|certificate_unknown') -and
+            $mavenOptsOriginal -notmatch 'javax\.net\.ssl\.trustStore') {
+        Write-Host 'Maven no confia en el certificado recibido. Reintentando con los certificados de Windows...'
+        $env:MAVEN_OPTS = "$mavenOptsOriginal -Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE".Trim()
+        & .\mvnw.cmd -U clean install
+    }
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     Write-Host "Iniciando PetCare en http://localhost:$Puerto ..."
@@ -93,5 +101,6 @@ try {
     Write-Error -Message $_.Exception.Message -ErrorAction Continue
     exit 1
 } finally {
+    $env:MAVEN_OPTS = $mavenOptsOriginal
     Pop-Location
 }
