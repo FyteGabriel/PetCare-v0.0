@@ -5,18 +5,18 @@
 
 <section class="mb-4" aria-labelledby="resumen">
     <h2 class="h5" id="resumen">Resumen de hoy</h2>
-    <ul class="list-group">
-        <li class="list-group-item">Citas programadas <strong>${hoy.programadas}</strong></li>
-        <li class="list-group-item">Citas atendidas <strong>${hoy.atendidas}</strong></li>
-        <li class="list-group-item">Citas canceladas <strong>${hoy.canceladas}</strong></li>
-        <li class="list-group-item">Monto atendido <strong>S/ ${hoy.monto}</strong></li>
-        <li class="list-group-item">Clientes registrados <strong>${totalClientes}</strong></li>
+    <ul>
+        <li>Citas programadas <strong>${hoy.programadas}</strong></li>
+        <li>Citas atendidas <strong>${hoy.atendidas}</strong></li>
+        <li>Citas canceladas <strong>${hoy.canceladas}</strong></li>
+        <li>Monto atendido <strong>S/ ${hoy.monto}</strong></li>
+        <li>Clientes registrados <strong>${totalClientes}</strong></li>
     </ul>
 </section>
-<section class="bg-white border rounded p-3" aria-labelledby="actividad">
+<section aria-labelledby="actividad">
     <h2 class="h5" id="actividad">Últimos siete días</h2>
     <p class="small text-secondary">Las cifras se agrupan por fecha de cita. Los días sin actividad valen cero.</p>
-    <label class="form-label" for="dashboard-metrica">Métrica</label>
+    <label for="dashboard-metrica">Métrica</label>
     <select class="form-select w-auto" id="dashboard-metrica">
         <c:forEach items="${graficos}" var="grafico" varStatus="estado">
             <option value="${estado.count}"><c:out value="${grafico.value}"/></option>
@@ -28,7 +28,7 @@
 <details class="mt-4">
     <summary>Ver los valores de los gráficos</summary>
     <div class="table-responsive mt-2">
-        <table class="table table-sm bg-white">
+        <table class="table">
             <thead>
                 <tr>
                     <th scope="col">Fecha</th>

@@ -3,6 +3,8 @@ package com.petcare.controladores;
 import com.petcare.interfaces.CitaService;
 import com.petcare.interfaces.MascotaService;
 import com.petcare.interfaces.ServicioService;
+import com.petcare.modelos.Mascota;
+import com.petcare.modelos.Servicio;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,8 +36,8 @@ public class CitaController {
     public String pantalla(@RequestParam(required = false) Long editar, Model model) {
         model.addAttribute("registros", citaService.listar());
         if (editar != null) model.addAttribute("registro", citaService.buscar(editar));
-        model.addAttribute("mascotas", mascotaService.listar());
-        model.addAttribute("servicios", servicioService.listar());
+        model.addAttribute("mascotasActivas", mascotaService.listar().stream().filter(Mascota::isActivo).toList());
+        model.addAttribute("serviciosActivos", servicioService.listar().stream().filter(Servicio::isActivo).toList());
         model.addAttribute("turnoSugerido", LocalDate.now(ZoneId.of("America/Lima")).plusDays(1) + "T10:30");
         return "citas";
     }
