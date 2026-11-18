@@ -7,7 +7,6 @@
     <%@ include file="componentes/head.jsp" %>
 </head>
 <body class="bg-light">
-<%@ include file="componentes/header.jsp" %>
 <%@ include file="componentes/menu.jsp" %>
 <main class="container py-4">
     <h1 class="h3 mb-4">Contacto</h1>

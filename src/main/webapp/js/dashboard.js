@@ -2,10 +2,18 @@ const dias = Array.from(document.querySelectorAll("#dashboard-series tr"));
 const etiquetas = dias.map(fila => fila.cells[0].textContent.trim().slice(5).split("-").reverse().join("/"));
 const formato = new Intl.NumberFormat("es-PE", {maximumFractionDigits: 2});
 
-for (const canvas of document.querySelectorAll("canvas[data-columna]")) {
-    const valores = dias.map(fila => Number(fila.cells[Number(canvas.dataset.columna)].textContent));
-    dibujarLinea(canvas, valores);
+const selector = document.querySelector("#dashboard-metrica");
+const canvas = document.querySelector("#dashboard-grafico");
+
+function actualizarGrafico() {
+    canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    const columna = Number(selector.value);
+    const valores = dias.map(fila => Number(fila.cells[columna].textContent));
+    if (valores.length > 1) dibujarLinea(canvas, valores);
 }
+
+selector.addEventListener("change", actualizarGrafico);
+actualizarGrafico();
 
 function dibujarLinea(canvas, valores) {
     const contexto = canvas.getContext("2d");
@@ -33,7 +41,7 @@ function dibujarLinea(canvas, valores) {
 
     contexto.textAlign = "center";
     etiquetas.forEach((fecha, i) => contexto.fillText(fecha, x(i), abajo + 25));
-    contexto.strokeStyle = "#0d6efd";
+    contexto.strokeStyle = "#08685e";
     contexto.lineWidth = 3;
     contexto.beginPath();
     valores.forEach((valor, i) => {
@@ -42,7 +50,7 @@ function dibujarLinea(canvas, valores) {
     });
     contexto.stroke();
 
-    contexto.fillStyle = "#084298";
+    contexto.fillStyle = "#07564e";
     valores.forEach((valor, i) => {
         contexto.beginPath();
         contexto.arc(x(i), y(valor), 4, 0, 2 * Math.PI);

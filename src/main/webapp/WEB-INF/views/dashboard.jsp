@@ -3,14 +3,13 @@
 <!doctype html>
 <html lang="es">
 <head>
-    <title>Dashboard · PetCare</title>
+    <title>Resumen · PetCare</title>
     <%@ include file="componentes/head.jsp" %>
 </head>
 <body class="bg-light">
-<%@ include file="componentes/header.jsp" %>
 <%@ include file="componentes/menu.jsp" %>
 <main class="container py-4" id="contenido">
-    <h1 class="h3 mb-4">Dashboard</h1>
+    <h1 class="h3 mb-4">Resumen</h1>
     <section class="mb-4" aria-labelledby="resumen">
         <h2 class="h5" id="resumen">Resumen de hoy</h2>
         <dl class="row row-cols-2 row-cols-md-5 g-2 mb-0">
@@ -21,19 +20,18 @@
             <div class="col"><div class="bg-white border rounded p-3 h-100"><dt class="small fw-normal">Clientes registrados</dt><dd class="fs-4 mb-0">${totalClientes}</dd></div></div>
         </dl>
     </section>
-    <h2 class="h5">Últimos siete días</h2>
-    <p class="small text-secondary">Las cifras se agrupan por fecha de cita. Los días sin actividad valen cero.</p>
-    <div class="row g-3">
-        <c:forEach items="${graficos}" var="grafico" varStatus="estado">
-            <section class="col-md-6">
-                <div class="bg-white border rounded p-3">
-                    <h3 class="h6" id="grafico-${estado.index}">${grafico.value}</h3>
-                    <canvas width="600" height="265" class="w-100 h-auto" data-columna="${estado.index + 1}"
-                            aria-labelledby="grafico-${estado.index}" role="img"></canvas>
-                </div>
-            </section>
-        </c:forEach>
-    </div>
+    <section class="bg-white border rounded p-3" aria-labelledby="actividad">
+        <h2 class="h5" id="actividad">Últimos siete días</h2>
+        <p class="small text-secondary">Las cifras se agrupan por fecha de cita. Los días sin actividad valen cero.</p>
+        <label class="form-label" for="dashboard-metrica">Métrica</label>
+        <select class="form-select petcare-metric" id="dashboard-metrica">
+            <c:forEach items="${graficos}" var="grafico" varStatus="estado">
+                <option value="${estado.count}"><c:out value="${grafico.value}"/></option>
+            </c:forEach>
+        </select>
+        <canvas id="dashboard-grafico" width="600" height="265" class="w-100 h-auto"
+                aria-labelledby="actividad dashboard-metrica" role="img"></canvas>
+    </section>
     <details class="mt-4">
         <summary>Ver los valores de los gráficos</summary>
         <div class="table-responsive mt-2">

@@ -1,23 +1,33 @@
 <%@ page pageEncoding="UTF-8" %>
-<nav class="navbar navbar-expand-lg border-bottom bg-white" aria-label="Menú principal">
-    <div class="container">
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/publicidad">Publicidad</a></li>
-                <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/contacto">Contacto</a></li>
-                <c:if test="${not empty sessionScope.usuario}">
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/dashboard">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/categorias">Categorías</a></li>
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/servicios">Servicios</a></li>
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/clientes">Clientes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/mascotas">Mascotas</a></li>
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/citas">Citas</a></li>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<header class="petcare-bar">
+    <div class="container petcare-bar-inner">
+        <c:choose>
+            <c:when test="${not empty sessionScope.usuario}"><c:url value="/dashboard" var="inicioMenu"/></c:when>
+            <c:otherwise><c:url value="/login" var="inicioMenu"/></c:otherwise>
+        </c:choose>
+        <a class="petcare-brand" href="${inicioMenu}">PetCare</a>
+        <nav class="petcare-links" aria-label="Menú principal">
+            <c:forTokens items="dashboard:Resumen,citas:Citas,clientes:Clientes,mascotas:Mascotas,servicios:Servicios,categorias:Categorías,publicidad:Publicidad,contacto:Contacto" delims="," var="opcionMenu">
+                <c:set var="datosMenu" value="${fn:split(opcionMenu, ':')}"/>
+                <c:if test="${not empty sessionScope.usuario or datosMenu[0] == 'publicidad' or datosMenu[0] == 'contacto'}">
+                    <c:url value="/${datosMenu[0]}" var="urlMenu"/>
+                    <c:set var="rutaActual" value="${empty requestScope['jakarta.servlet.forward.request_uri'] ? pageContext.request.requestURI : requestScope['jakarta.servlet.forward.request_uri']}"/>
+                    <c:set var="rutaMenu" value="${pageContext.request.contextPath}/${datosMenu[0]}"/>
+                    <c:set var="seleccionMenu" value="${rutaActual == rutaMenu}"/>
+                    <a href="${urlMenu}" class="${seleccionMenu ? 'actual' : ''}" <c:if test="${seleccionMenu}">aria-current="page"</c:if>>${datosMenu[1]}</a>
                 </c:if>
-            </ul>
-        </div>
+            </c:forTokens>
+        </nav>
+        <c:choose>
+            <c:when test="${not empty sessionScope.usuario}">
+                <form class="petcare-session" action="<c:url value='/logout'/>" method="post">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Salir</button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <a class="btn btn-sm btn-outline-secondary petcare-session" href="<c:url value='/login'/>">Ingresar</a>
+            </c:otherwise>
+        </c:choose>
     </div>
-</nav>
+</header>

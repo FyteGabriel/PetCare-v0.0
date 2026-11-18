@@ -7,12 +7,11 @@
     <%@ include file="componentes/head.jsp" %>
 </head>
 <body class="bg-light">
-<%@ include file="componentes/header.jsp" %>
 <%@ include file="componentes/menu.jsp" %>
 <main class="container py-4">
     <h1 class="h3 mb-4">Publicidad</h1>
     <%@ include file="componentes/mensajes.jsp" %>
-    <img class="img-fluid rounded mb-4" src="${pageContext.request.contextPath}/images/publicidad.png"
+    <img class="img-fluid rounded mb-4 petcare-photo" src="${pageContext.request.contextPath}/images/publicidad.png"
          width="1672" height="941" alt="Cuidado y atención veterinaria PetCare">
     <h2 class="h5">Servicios de la veterinaria</h2>
     <div class="row row-cols-2 row-cols-md-5 g-2 mb-4">
