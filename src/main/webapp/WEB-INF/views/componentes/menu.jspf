@@ -1,33 +1,28 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:set var="conSesion" value="${not empty sessionScope.usuario}"/>
 <nav class="navbar bg-white border-bottom" aria-label="Menú principal">
     <div class="container justify-content-start gap-2">
-        <c:choose>
-            <c:when test="${not empty sessionScope.usuario}">
-                <a class="navbar-brand" href="<c:url value='/dashboard'/>">PetCare</a>
-            </c:when>
-            <c:otherwise>
-                <a class="navbar-brand" href="<c:url value='/login'/>">PetCare</a>
-            </c:otherwise>
-        </c:choose>
+        <a class="navbar-brand" href="${base}/${conSesion ? 'dashboard' : 'login'}">PetCare</a>
         <div class="nav flex-wrap">
-            <c:if test="${not empty sessionScope.usuario}">
-                <a class="nav-link px-2" href="<c:url value='/dashboard'/>">Resumen</a>
-                <a class="nav-link px-2" href="<c:url value='/citas'/>">Citas</a>
-                <a class="nav-link px-2" href="<c:url value='/clientes'/>">Clientes</a>
-                <a class="nav-link px-2" href="<c:url value='/mascotas'/>">Mascotas</a>
-                <a class="nav-link px-2" href="<c:url value='/servicios'/>">Servicios</a>
-                <a class="nav-link px-2" href="<c:url value='/categorias'/>">Categorías</a>
+            <c:if test="${conSesion}">
+                <a class="nav-link px-2" href="${base}/dashboard">Resumen</a>
+                <a class="nav-link px-2" href="${base}/citas">Citas</a>
+                <a class="nav-link px-2" href="${base}/clientes">Clientes</a>
+                <a class="nav-link px-2" href="${base}/mascotas">Mascotas</a>
+                <a class="nav-link px-2" href="${base}/servicios">Servicios</a>
+                <a class="nav-link px-2" href="${base}/categorias">Categorías</a>
             </c:if>
-            <a class="nav-link px-2" href="<c:url value='/publicidad'/>">Publicidad</a>
-            <a class="nav-link px-2" href="<c:url value='/contacto'/>">Contacto</a>
+            <a class="nav-link px-2" href="${base}/publicidad">Publicidad</a>
+            <a class="nav-link px-2" href="${base}/contacto">Contacto</a>
         </div>
         <c:choose>
-            <c:when test="${not empty sessionScope.usuario}">
-                <form class="ms-auto" action="<c:url value='/logout'/>" method="post">
+            <c:when test="${conSesion}">
+                <form class="ms-auto" action="${base}/logout" method="post">
                     <button class="btn btn-sm btn-outline-secondary" type="submit">Salir</button>
                 </form>
             </c:when>
             <c:otherwise>
-                <a class="btn btn-sm btn-outline-secondary ms-auto" href="<c:url value='/login'/>">Ingresar</a>
+                <a class="btn btn-sm btn-outline-secondary ms-auto" href="${base}/login">Ingresar</a>
             </c:otherwise>
         </c:choose>
     </div>

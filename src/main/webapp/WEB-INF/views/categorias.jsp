@@ -1,18 +1,55 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
-<pet:pagina titulo="Categorías">
-    <pet:editor ruta="/categorias" nuevo="Nueva categoría" registro="${registro}"/>
-    <pet:tabla columnas="Nombre|Acciones" vacia="${empty registros}">
-        <c:forEach items="${registros}" var="fila">
+<c:set var="titulo" value="Categorías"/>
+<%@ include file="componentes/inicio.jspf" %>
+
+<c:set var="editando" value="${not empty registro}"/>
+<details class="mb-3" ${editando ? 'open' : ''}>
+    <summary class="btn btn-primary">${editando ? 'Editar registro' : 'Nueva categoría'}</summary>
+    <form class="border rounded bg-white p-3 mt-2"
+          action="${base}/categorias/${editando ? 'actualizar' : 'guardar'}" method="post">
+        <c:if test="${editando}">
+            <input type="hidden" name="id" value="${registro.id}">
+        </c:if>
+
+        <label class="form-label" for="nombre">Nombre</label>
+        <input class="form-control mb-3" id="nombre" name="nombre"
+               value="<c:out value="${registro.nombre}"/>" maxlength="120" required>
+
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <c:if test="${editando}">
+            <a class="btn btn-outline-secondary" href="${base}/categorias">Volver</a>
+        </c:if>
+    </form>
+</details>
+
+<div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
             <tr>
-                <td><c:out value="${fila.nombre}"/></td>
-                <td class="text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/categorias?editar=${fila.id}">Editar</a>
-                    <pet:accion ruta="/categorias/eliminar" id="${fila.id}" texto="Eliminar"
-                                confirmacion="¿Eliminar este registro?"/>
-                </td>
+                <th scope="col">Nombre</th>
+                <th scope="col">Acciones</th>
             </tr>
-        </c:forEach>
-    </pet:tabla>
-</pet:pagina>
+        </thead>
+        <tbody>
+            <c:if test="${empty registros}">
+                <tr><td colspan="2">No hay registros.</td></tr>
+            </c:if>
+            <c:forEach items="${registros}" var="fila">
+                <tr>
+                    <td><c:out value="${fila.nombre}"/></td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" href="${base}/categorias?editar=${fila.id}">Editar</a>
+                        <form class="d-inline" action="${base}/categorias/eliminar" method="post"
+                              onsubmit="return confirm('¿Eliminar este registro?')">
+                            <input type="hidden" name="id" value="${fila.id}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            </c:forEach>
+        </tbody>
+    </table>
+</div>
+
+<%@ include file="componentes/footer.jspf" %>
