@@ -6,10 +6,10 @@ Sistema de citas veterinarias con Java, Spring Boot, JdbcTemplate, MySQL, JSP, B
 
 1. En XAMPP, inicia **MySQL**. Apache solo hace falta si vas a usar phpMyAdmin.
 2. Ejecuta `scripts/crear-base.sql` en MySQL. Crea `petcare_agenda` para el programa y `petcare_agenda_pruebas` para Maven. Puedes importar el archivo desde phpMyAdmin.
-3. Abre la carpeta con `pom.xml` en IntelliJ. Selecciona un JDK compatible (17 a 24, se recomienda 17 o 21) como **Project SDK** y como JRE de **Maven Runner**. En **Settings > Build Tools > Maven**, selecciona **Use Maven Wrapper** y deja desmarcada la opción **Override** de Local repository. Ejecuta la configuración **PetCare** o el objetivo Maven `spring-boot:run`.
+3. Abre la carpeta con `pom.xml` en IntelliJ. Selecciona un JDK de Java 17 a 26 (por ejemplo, 21, 25 o 26) como **Project SDK** y como JRE de **Maven Runner**. En **Settings > Build Tools > Maven**, selecciona **Use Maven Wrapper** y deja desmarcada la opción **Override** de Local repository. Ejecuta la configuración **PetCare** o el objetivo Maven `spring-boot:run`.
 4. Abre [localhost:8080](http://localhost:8080) y entra con **admin / admin**.
 
-El proyecto compila para Java 17 y usa Maven 3.9.9 a través del Wrapper. No hace falta instalar Maven. En el primer uso, el Wrapper y Maven descargan lo necesario. En terminal, verifica el JDK con `java -version` y configura `JAVA_HOME` si apunta a una versión distinta.
+Spring Boot 4.0.9 permite usar JDK 25 o 26 para compilar y ejecutar PetCare. El proyecto genera un WAR compatible con Java 17 como mínimo. Usa Maven 3.9.9 a través del Wrapper. No hace falta instalar Maven. En el primer uso, el Wrapper y Maven descargan lo necesario. En terminal, usa `java -version` y `./mvnw -v` (en Windows, `.\mvnw.cmd -v`) para comprobar qué Java usan el sistema y Maven. Configura `JAVA_HOME` con la carpeta del JDK que quieres usar.
 
 El archivo incluido `config/local.properties` usa el usuario local `root` de XAMPP, contraseña vacía y puerto 3306. Si tu instalación usa otros valores, define `PETCARE_DB_USER`, `PETCARE_DB_PASSWORD` y `PETCARE_DB_PORT` en IntelliJ. El proyecto también admite `PETCARE_DB_HOST` y `PETCARE_DB_NAME`.
 
