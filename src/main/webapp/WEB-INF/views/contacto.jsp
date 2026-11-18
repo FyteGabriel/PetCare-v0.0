@@ -1,16 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!doctype html>
-<html lang="es">
-<head>
-    <title>Contacto · PetCare</title>
-    <%@ include file="componentes/head.jsp" %>
-</head>
-<body class="bg-light">
-<%@ include file="componentes/menu.jsp" %>
-<main class="container py-4">
-    <h1 class="h3 mb-4">Contacto</h1>
-    <%@ include file="componentes/mensajes.jsp" %>
+<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
+<pet:pagina titulo="Contacto">
     <section class="bg-white border rounded p-3 mb-4">
         <h2 class="h5">Consultorio veterinario</h2>
         <p class="mb-1">Ubicación: Huancayo, Perú.</p>
@@ -28,7 +19,4 @@
         <button class="btn btn-primary" type="submit">Probar consulta</button>
         <p id="aviso" class="form-text mb-0" role="status" hidden>Demostración. El mensaje no se envió.</p>
     </form>
-</main>
-<%@ include file="componentes/footer.jsp" %>
-</body>
-</html>
+</pet:pagina>

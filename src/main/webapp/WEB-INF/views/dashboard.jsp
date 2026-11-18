@@ -1,30 +1,22 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!doctype html>
-<html lang="es">
-<head>
-    <title>Resumen · PetCare</title>
-    <%@ include file="componentes/head.jsp" %>
-</head>
-<body class="bg-light">
-<%@ include file="componentes/menu.jsp" %>
-<main class="container py-4" id="contenido">
-    <h1 class="h3 mb-4">Resumen</h1>
+<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
+<pet:pagina titulo="Resumen">
     <section class="mb-4" aria-labelledby="resumen">
         <h2 class="h5" id="resumen">Resumen de hoy</h2>
         <dl class="row row-cols-2 row-cols-md-5 g-2 mb-0">
-            <div class="col"><div class="bg-white border rounded p-3 h-100"><dt class="small fw-normal">Citas programadas</dt><dd class="fs-4 mb-0">${hoy.programadas}</dd></div></div>
-            <div class="col"><div class="bg-white border rounded p-3 h-100"><dt class="small fw-normal">Citas atendidas</dt><dd class="fs-4 mb-0">${hoy.atendidas}</dd></div></div>
-            <div class="col"><div class="bg-white border rounded p-3 h-100"><dt class="small fw-normal">Citas canceladas</dt><dd class="fs-4 mb-0">${hoy.canceladas}</dd></div></div>
-            <div class="col"><div class="bg-white border rounded p-3 h-100"><dt class="small fw-normal">Monto atendido</dt><dd class="fs-4 mb-0">S/ ${hoy.monto}</dd></div></div>
-            <div class="col"><div class="bg-white border rounded p-3 h-100"><dt class="small fw-normal">Clientes registrados</dt><dd class="fs-4 mb-0">${totalClientes}</dd></div></div>
+            <div class="col"><div class="card card-body h-100"><dt class="small fw-normal">Citas programadas</dt><dd class="fs-4 mb-0">${hoy.programadas}</dd></div></div>
+            <div class="col"><div class="card card-body h-100"><dt class="small fw-normal">Citas atendidas</dt><dd class="fs-4 mb-0">${hoy.atendidas}</dd></div></div>
+            <div class="col"><div class="card card-body h-100"><dt class="small fw-normal">Citas canceladas</dt><dd class="fs-4 mb-0">${hoy.canceladas}</dd></div></div>
+            <div class="col"><div class="card card-body h-100"><dt class="small fw-normal">Monto atendido</dt><dd class="fs-4 mb-0">S/ ${hoy.monto}</dd></div></div>
+            <div class="col"><div class="card card-body h-100"><dt class="small fw-normal">Clientes registrados</dt><dd class="fs-4 mb-0">${totalClientes}</dd></div></div>
         </dl>
     </section>
     <section class="bg-white border rounded p-3" aria-labelledby="actividad">
         <h2 class="h5" id="actividad">Últimos siete días</h2>
         <p class="small text-secondary">Las cifras se agrupan por fecha de cita. Los días sin actividad valen cero.</p>
         <label class="form-label" for="dashboard-metrica">Métrica</label>
-        <select class="form-select petcare-metric" id="dashboard-metrica">
+        <select class="form-select w-auto" id="dashboard-metrica">
             <c:forEach items="${graficos}" var="grafico" varStatus="estado">
                 <option value="${estado.count}"><c:out value="${grafico.value}"/></option>
             </c:forEach>
@@ -51,8 +43,5 @@
             </table>
         </div>
     </details>
-</main>
-<%@ include file="componentes/footer.jsp" %>
-<script src="${pageContext.request.contextPath}/js/dashboard.js"></script>
-</body>
-</html>
+    <script src="<c:url value='/js/dashboard.js'/>"></script>
+</pet:pagina>
