@@ -1,9 +1,17 @@
 param(
     [string]$Xampp = 'C:\xampp',
-    [ValidateRange(1, 65535)][int]$Puerto = 8080
+    [ValidateRange(1, 65535)][int]$Puerto = $(if ($env:SERVER_PORT) { $env:SERVER_PORT } elseif ($env:PETCARE_PORT) { $env:PETCARE_PORT } else { 8080 }),
+    [string]$JavaHome = $env:JAVA_HOME
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($JavaHome) {
+    if (-not (Test-Path -LiteralPath (Join-Path $JavaHome 'bin/javac.exe'))) {
+        throw 'JavaHome debe apuntar a la carpeta de un JDK 17 o posterior.'
+    }
+    $env:JAVA_HOME = $JavaHome
+}
 
 function Test-PuertoMySql([int]$PuertoMySql) {
     $cliente = New-Object System.Net.Sockets.TcpClient
@@ -49,7 +57,7 @@ try {
     if (-not (Test-PuertoMySql $puertoMySql)) {
         Write-Host "Iniciando MySQL de XAMPP en el puerto $puertoMySql..."
         $argumentos = @(('--defaults-file="' + $config + '"'), '--standalone', "--port=$puertoMySql")
-        $proceso = Start-Process -FilePath $servidor -ArgumentList $argumentos -WorkingDirectory $Xampp -PassThru
+        $proceso = Start-Process -FilePath $servidor -ArgumentList $argumentos -WorkingDirectory $Xampp -WindowStyle Hidden -PassThru
         $limite = (Get-Date).AddSeconds(30)
         while (-not (Test-PuertoMySql $puertoMySql)) {
             if ($proceso.HasExited -or (Get-Date) -ge $limite) {
@@ -62,7 +70,7 @@ try {
     }
 
     if (-not (Get-Process -Name 'xampp-control' -ErrorAction SilentlyContinue)) {
-        Start-Process -FilePath $panel -WorkingDirectory $Xampp
+        Start-Process -FilePath $panel -WorkingDirectory $Xampp -WindowStyle Hidden
     }
 
     Write-Host 'Preparando las bases de PetCare y de pruebas...'

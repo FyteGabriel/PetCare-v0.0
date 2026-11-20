@@ -48,3 +48,23 @@ Si ya consumiste un caso de demostración, puedes registrar otra mascota o cita 
 ## Dashboard
 
 Muestra cinco indicadores puntuales y ocho gráficas individuales de líneas. Los primeros cinco gráficos cubren citas, clientes, mascotas, servicios y categorías. Los otros tres muestran citas atendidas, canceladas y el monto de las atendidas. Cada serie se calcula con datos de MySQL agrupados por fecha de cita. JavaScript dibuja los ejes, los puntos y la línea usando el elemento HTML `canvas`.
+
+## Elegir puerto y JDK
+
+Para iniciar en otro puerto y seleccionar un JDK instalado:
+
+```powershell
+.\scripts\Iniciar-PetCare.ps1 -Puerto 8090 -JavaHome 'C:\Java\jdk-21'
+```
+
+El parámetro `-JavaHome` es opcional. De forma predeterminada se usa `JAVA_HOME` y Maven Wrapper utiliza el Java disponible en el entorno. El Wrapper descarga Maven 3.9.9 y permite compilar sin instalar Maven por separado. La versión de Spring Boot incluida requiere Java 17 como mínimo. Esta versión del proyecto contempla JDK 17 a 26, incluidos 25 y 26. Si usas Maven instalado, el mínimo es 3.6.3.
+
+En IntelliJ puedes definir `SERVER_PORT=8090` en Environment variables, o añadir `server.port=8090` a `config/local.properties`. También se admite `PETCARE_PORT=8090`. `SERVER_PORT` tiene prioridad sobre `PETCARE_PORT` y el parámetro explícito `-Puerto` tiene prioridad al usar el script.
+
+Para arrancar el WAR ya compilado:
+
+```powershell
+java -jar target/petcare-0.0.1-SNAPSHOT.war --server.port=8090
+```
+
+El puerto de PetCare es independiente de `PETCARE_DB_PORT`, que corresponde a MySQL.
