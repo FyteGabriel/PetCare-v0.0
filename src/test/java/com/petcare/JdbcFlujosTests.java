@@ -62,11 +62,11 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn1AplicaVipPeroCobraTarifaCompletaAlRegularInclusoElSabado() {
+    void rn1ConservaVipSinAcumularBienvenida() {
         assertEquals(new BigDecimal("85.00"), citas.agendar(luna, consulta, turno));
-        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusMinutes(30)));
+        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno.plusMinutes(30)));
         assertEquals(new BigDecimal("85.00"), citaDe(luna).getMontoFinal());
-        assertEquals(new BigDecimal("100.00"), citaDe(max).getMontoFinal());
+        assertEquals(new BigDecimal("90.00"), citaDe(max).getMontoFinal());
     }
 
     @Test
@@ -146,85 +146,119 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn2ConservaElMontoAcordadoAlCambiarTarifaYVip() {
-        citas.agendar(luna, consulta, turno);
-        long id = citaDe(luna).getId();
-        var servicio = servicios.buscar(consulta);
-        servicios.actualizar(consulta, servicio.getNombre(), new BigDecimal("120.00"), servicio.getCategoria().getId());
-        var propietario = mascotas.buscar(luna).getCliente();
-        clientes.actualizar(propietario.getId(), propietario.getNombre(), false);
-        assertEquals(new BigDecimal("85.00"), citas.buscar(id).getMontoFinal());
-        citas.atender(id, "Control.");
-        assertEquals(new BigDecimal("85.00"), citas.buscar(id).getMontoFinal());
-        assertEquals(new BigDecimal("120.00"), citas.agendar(luna, consulta, turno.plusMinutes(30)));
+    void rn2RecargaUrgenciasAntesDeAplicarUnDescuento() {
+        long urgente = servicioEn("Urgencias", "Atención inmediata", "100.00");
+        assertEquals(new BigDecimal("102.00"), citas.agendar(luna, urgente, turno));
+        assertEquals(new BigDecimal("108.00"), citas.agendar(max, urgente, turno.plusMinutes(30)));
+        citas.atender(citaDe(max).getId(), "Atención.");
+        assertEquals(new BigDecimal("120.00"), citas.agendar(max, urgente, turno.plusHours(1)));
     }
 
     @Test
-    void rn3ExigeTarifaMinimaEnAltaYEdicionPeroPermiteVipSobreElMinimo() {
-        long categoria = servicios.buscar(consulta).getCategoria().getId();
-        assertThrows(IllegalArgumentException.class,
-                () -> servicios.registrar("Control", new BigDecimal("9.99"), categoria));
-        assertThrows(IllegalArgumentException.class,
-                () -> servicios.actualizar(consulta, "Consulta", new BigDecimal("9.99"), categoria));
-        servicios.actualizar(consulta, "Consulta", new BigDecimal("10.00"), categoria);
-        assertEquals(new BigDecimal("8.50"), citas.agendar(luna, consulta, turno));
+    void rn3BienvenidaSeUsaUnaVezYSeRecuperaSiSeCancela() {
+        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno));
+        assertEquals(new BigDecimal("80.00"), citas.agendar(max, vacuna, turno.plusMinutes(30)));
+        var primera = citas.listar().stream()
+                .filter(cita -> cita.getServicio().getId() == consulta).findFirst().orElseThrow();
+        citas.cancelar(primera.getId());
+        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(1)));
+        for (var cita : citas.listar()) {
+            if ("PROGRAMADA".equals(cita.getEstado())) citas.cancelar(cita.getId());
+        }
+        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno.plusHours(2)));
+        citas.atender(citaDe(max).getId(), "Control.");
+        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(3)));
     }
 
     @Test
-    void rn4LimitaADosPendientesPorMascotaYRecuperaCupoAlCerrar() {
-        long categoria = servicios.buscar(consulta).getCategoria().getId();
-        servicios.registrar("Control", new BigDecimal("20.00"), categoria);
-        long control = servicios.listar().get(2).getId();
-        citas.agendar(luna, consulta, turno);
-        citas.agendar(luna, vacuna, turno.plusMinutes(30));
-        assertThrows(IllegalArgumentException.class,
-                () -> citas.agendar(luna, control, turno.plusHours(1)));
+    void rn4FamiliaUsaSoloMascotasActivasYNoAcumulaVip() {
+        long propietario = mascotas.buscar(max).getCliente().getId();
+        mascotas.registrar("Nube", propietario);
+        long nube = mascotas.listar().get(2).getId();
+        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno));
+        citas.atender(citaDe(max).getId(), "Primera atención.");
+        assertEquals(new BigDecimal("95.00"), citas.agendar(nube, consulta, turno.plusMinutes(30)));
+        citas.cancelar(citaDe(nube).getId());
+        mascotas.desactivar(nube);
+        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(1)));
+        citas.atender(citaDe(max).getId(), "Segunda atención.");
+        clientes.actualizar(propietario, "Bruno", true);
+        assertEquals(new BigDecimal("85.00"), citas.agendar(max, consulta, turno.plusHours(2)));
+    }
+
+    @Test
+    void rn5RegalaUnControlPorCadaCincoAtencionesConCosto() {
+        long control = servicioEn("Control", "Revisión", "40.00");
+        completar(luna, consulta, 4);
+        assertEquals(new BigDecimal("34.00"), citas.agendar(luna, control, turno.plusDays(1)));
         citas.cancelar(citaDe(luna).getId());
-        citas.agendar(luna, control, turno.plusHours(1));
-        assertEquals(2L, jdbc.queryForObject(
-                "SELECT COUNT(*) FROM citas WHERE mascota_id = ? AND estado = 'PROGRAMADA'", Long.class, luna));
+        citas.agendar(luna, consulta, turno.plusHours(4));
+        long quinta = citas.listar().stream().filter(cita -> "PROGRAMADA".equals(cita.getEstado()))
+                .findFirst().orElseThrow().getId();
+        citas.atender(quinta, "Quinta atención.");
+        assertEquals(new BigDecimal("0.00"), citas.agendar(luna, control, turno.plusDays(1)));
+        citas.cancelar(citaDe(luna).getId());
+        assertEquals(new BigDecimal("0.00"), citas.agendar(luna, control, turno.plusDays(1).plusHours(1)));
+        citas.atender(citaDe(luna).getId(), "Control bonificado.");
+        assertEquals(new BigDecimal("34.00"), citas.agendar(luna, control, turno.plusDays(2)));
     }
 
     @Test
-    void rn5EvitaDuplicarNombreEnCategoriaIncluidosServiciosInactivos() {
-        long categoria = servicios.buscar(consulta).getCategoria().getId();
-        assertThrows(IllegalArgumentException.class,
-                () -> servicios.registrar(" consulta ", new BigDecimal("30.00"), categoria));
-        assertThrows(IllegalArgumentException.class,
-                () -> servicios.actualizar(vacuna, "Consulta", new BigDecimal("30.00"), categoria));
-        servicios.actualizar(consulta, "Consulta", new BigDecimal("100.00"), categoria);
-        servicios.desactivar(consulta);
-        assertThrows(IllegalArgumentException.class,
-                () -> servicios.registrar("Consulta", new BigDecimal("30.00"), categoria));
-        categorias.registrar("Especialidades");
-        long otraCategoria = categorias.listar().get(1).getId();
-        servicios.registrar("Consulta", new BigDecimal("30.00"), otraCategoria);
-        assertEquals(3, servicios.listar().size());
-    }
-
-    @Test
-    void rn4SerializaElUltimoCupoEntreServiciosDiferentes() throws Exception {
-        long categoria = servicios.buscar(consulta).getCategoria().getId();
-        servicios.registrar("Control", new BigDecimal("20.00"), categoria);
-        long control = servicios.listar().get(2).getId();
-        citas.agendar(luna, consulta, turno);
+    void rn5ComparteElBeneficioDelPropietarioYSerializaSuUso() throws Exception {
+        long control = servicioEn("Control", "Revisión", "40.00");
+        long propietario = mascotas.buscar(luna).getCliente().getId();
+        mascotas.registrar("Nube", propietario);
+        long nube = mascotas.listar().get(2).getId();
+        completar(luna, consulta, 5);
         var inicio = new CountDownLatch(1);
         var hilos = Executors.newFixedThreadPool(2);
         try {
             var primera = hilos.submit(() -> {
                 inicio.await();
-                try { citas.agendar(luna, vacuna, turno.plusMinutes(30)); return 1; }
-                catch (IllegalArgumentException error) { return 0; }
+                return citas.agendar(luna, control, turno.plusDays(1));
             });
             var segunda = hilos.submit(() -> {
                 inicio.await();
-                try { citas.agendar(luna, control, turno.plusHours(1)); return 1; }
-                catch (IllegalArgumentException error) { return 0; }
+                return citas.agendar(nube, control, turno.plusDays(1).plusMinutes(30));
             });
             inicio.countDown();
-            assertEquals(1, primera.get(10, TimeUnit.SECONDS) + segunda.get(10, TimeUnit.SECONDS));
+            var montos = java.util.List.of(primera.get(10, TimeUnit.SECONDS), segunda.get(10, TimeUnit.SECONDS));
+            assertEquals(1L, montos.stream().filter(m -> m.signum() == 0).count());
+            assertEquals(1L, montos.stream().filter(m -> m.compareTo(new BigDecimal("34.00")) == 0).count());
         } finally {
             hilos.shutdownNow();
+        }
+    }
+
+    @Test
+    void sustituyeElMinimoYCupoAnterioresSinRestringirNombres() {
+        long categoria = servicios.buscar(consulta).getCategoria().getId();
+        servicios.registrar("Consulta", new BigDecimal("5.00"), categoria);
+        servicios.registrar("Control", new BigDecimal("5.00"), categoria);
+        citas.agendar(luna, consulta, turno);
+        citas.agendar(luna, vacuna, turno.plusMinutes(30));
+        long tercero = servicios.listar().get(2).getId();
+        assertEquals(new BigDecimal("4.25"), citas.agendar(luna, tercero, turno.plusHours(1)));
+    }
+
+    @Test
+    void elRecargoNoDesbordaLaColumnaDelMonto() {
+        long urgente = servicioEn("Urgencias", "Atención", "9999999999.99");
+        assertThrows(IllegalArgumentException.class, () -> citas.agendar(max, urgente, turno));
+        assertTrue(citas.listar().isEmpty());
+    }
+
+    private long servicioEn(String categoria, String nombre, String precio) {
+        categorias.registrar(categoria);
+        long categoriaId = categorias.listar().get(categorias.listar().size() - 1).getId();
+        servicios.registrar(nombre, new BigDecimal(precio), categoriaId);
+        return servicios.listar().get(servicios.listar().size() - 1).getId();
+    }
+
+    private void completar(long mascota, long servicio, int cantidad) {
+        for (int i = 0; i < cantidad; i++) {
+            citas.agendar(mascota, servicio, turno.plusHours(i));
+            citas.atender(citaDe(mascota).getId(), "Atención con costo.");
         }
     }
 

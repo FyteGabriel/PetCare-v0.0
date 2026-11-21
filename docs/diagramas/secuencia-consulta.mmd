@@ -4,14 +4,14 @@ sequenceDiagram
     control CitaController as C
     control CitaServiceImpl as S
     participant D as CitaRepository / MySQL
-    Personal->>UI: Abrir agenda
+    Personal->>UI: Consultar agenda
     UI->>C: GET /citas
     C->>S: listar()
     S->>D: listar()
     D->>D: SELECT con JOIN de las cinco entidades
-    D->>D: mapear(ResultSet, fila) extraer monto_final almacenado
-    D-->>S: List<Cita>
-    S-->>C: Citas con sus relaciones
-    C-->>UI: Modelo con registros y vista "citas"
-    UI-->>Personal: Monto, estado, mascota y servicio
-    Note over UI,D: RN2. Cambiar la tarifa o condición VIP conserva el monto de la cita reservada. Una nueva cita usa los valores vigentes.
+    D->>D: mapear(ResultSet, fila)
+    D-->>S: List<Cita> con monto_final
+    S-->>C: Registros para el modelo
+    C-->>UI: Renderizar vista "citas"
+    UI-->>Personal: Mostrar importe y estado de cada cita
+    Note over UI,D: monto_final es el resultado guardado al reservar. Puede incluir recargo, un descuento o la bonificación de Control por S/ 0,00.

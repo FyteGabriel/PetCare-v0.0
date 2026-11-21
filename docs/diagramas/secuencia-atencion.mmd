@@ -3,25 +3,24 @@ sequenceDiagram
     participant UI as citas.jsp
     control CitaController as C
     control CitaServiceImpl as S
-    participant D as CitaRepository / MySQL
-    Personal->>UI: Elegir cita PROGRAMADA
+    participant D as DAO / MySQL
+    Personal->>UI: Elegir una cita programada
     alt registrar atención
       UI->>C: POST /citas/atender (id, diagnostico)
       C->>S: atender(id, diagnostico)
-      S->>S: Validar diagnóstico
-      S->>D: UPDATE estado = ATENDIDA, diagnostico WHERE id = ? AND estado = PROGRAMADA
+      S->>D: Bloquear propietario y actualizar ATENDIDA
     else cancelar
       UI->>C: POST /citas/cancelar (id)
       C->>S: cancelar(id)
-      S->>D: UPDATE estado = CANCELADA WHERE id = ? AND estado = PROGRAMADA
+      S->>D: Bloquear propietario y actualizar CANCELADA
     end
-    D-->>S: Cantidad de filas actualizadas
+    D-->>S: Filas actualizadas
     alt una fila actualizada
       S-->>C: Operación completada
-    Note over S,D : El conteo de pendientes disminuye (RN4). El monto acordado se conserva (RN2).
       C-->>UI: Redirigir con mensaje de éxito
-    else cero filas actualizadas
+    else cita inexistente o cerrada
       S-->>C: IllegalArgumentException
       C-->>UI: Redirigir con mensaje de error
     end
-    UI-->>Personal: Estado actualizado o rechazo
+    Note over S,D: Una atención con monto positivo suma para RN5. Un Control gratuito consume su oportunidad al reservarlo y la conserva al atenderlo. Cancelarlo devuelve esa oportunidad.
+    UI-->>Personal: Mostrar estado y resultado

@@ -55,6 +55,12 @@ public class MascotaRepository implements MascotaDAO {
         return !jdbc.queryForList("SELECT id FROM mascotas WHERE id = ? FOR UPDATE", Long.class, id).isEmpty();
     }
 
+    @Override
+    public long contarActivas(long clienteId) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM mascotas WHERE cliente_id = ? AND activo = true",
+                Long.class, clienteId);
+    }
+
     private Mascota mapear(ResultSet rs, int fila) throws SQLException {
         Cliente cliente = new Cliente(rs.getLong("cliente_id"), rs.getString("cliente"), rs.getBoolean("vip"));
         return new Mascota(rs.getLong("id"), rs.getString("nombre"), rs.getBoolean("activo"), cliente);

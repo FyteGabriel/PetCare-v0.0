@@ -46,6 +46,11 @@ public class ClienteRepository implements ClienteDAO {
         }
     }
 
+    @Override
+    public boolean bloquear(long id) {
+        return !jdbc.queryForList("SELECT id FROM clientes WHERE id = ? FOR UPDATE", Long.class, id).isEmpty();
+    }
+
     private Cliente mapear(ResultSet rs, int fila) throws SQLException {
         return new Cliente(rs.getLong("id"), rs.getString("nombre"), rs.getBoolean("vip"));
     }

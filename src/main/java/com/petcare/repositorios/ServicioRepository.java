@@ -55,15 +55,6 @@ public class ServicioRepository implements ServicioDAO {
         return !jdbc.queryForList("SELECT id FROM servicios WHERE id = ? FOR UPDATE", Long.class, id).isEmpty();
     }
 
-    @Override
-    public boolean nombreOcupado(String nombre, long categoriaId, Long excluirId) {
-        return jdbc.queryForObject("""
-                SELECT COUNT(*) FROM servicios
-                WHERE categoria_id = ? AND LOWER(TRIM(nombre)) = LOWER(TRIM(?))
-                  AND (? IS NULL OR id <> ?)
-                """, Long.class, categoriaId, nombre, excluirId, excluirId) > 0;
-    }
-
     private Servicio mapear(ResultSet rs, int fila) throws SQLException {
         Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"));
         return new Servicio(rs.getLong("id"), rs.getString("nombre"), rs.getBigDecimal("precio"),

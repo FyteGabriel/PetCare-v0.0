@@ -31,6 +31,11 @@
 </c:if>
 
 <h2 class="h5">Nueva cita</h2>
+<p class="form-text">
+    Urgencias tiene un recargo del 20 %. Se aplica un solo descuento por prioridad
+    VIP (15 %), bienvenida (10 %) o familia (5 %).
+    Cada cinco atenciones con costo permiten un Control gratuito.
+</p>
 <form class="mb-4" action="${base}/citas/guardar" method="post">
     <label for="mascotaId">Mascota</label>
     <select class="form-select mb-3" id="mascotaId" name="mascotaId" required>
