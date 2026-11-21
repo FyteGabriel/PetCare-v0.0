@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor Personal
+    participant UI as servicios.jsp
+    control ServicioController as C
+    control ServicioServiceImpl as S
+    participant D as DAO / MySQL
+    Personal->>UI: Registrar o editar servicio
+    UI->>C: POST /servicios/guardar o /actualizar
+    C->>S: registrar(...) o actualizar(...)
+    activate S
+    S->>S: Validar nombre y tarifa de S/ 10 o más (RN3)
+    S->>D: CategoriaDAO.bloquear(categoriaId)
+    D-->>S: Categoría bloqueada en la transacción
+    S->>D: nombreOcupado(nombre, categoriaId, id)
+    D-->>S: Coincidencia existente o nombre libre (RN5)
+    alt tarifa inferior a S/ 10 / nombre ocupado
+      S-->>C: IllegalArgumentException
+      C-->>UI: Redirigir con mensaje de error
+    else tarifa y nombre admitidos
+      S->>D: guardar(Servicio)
+    Note right of D: Actualizar SERVICIO.precio conserva CITA.monto_final (RN2).
+      D-->>S: Datos guardados / COMMIT
+      S-->>C: Operación completada
+      C-->>UI: Redirigir a GET /servicios
+    end
+    deactivate S
+    UI-->>Personal: Catálogo y resultado

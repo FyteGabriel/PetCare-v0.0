@@ -77,6 +77,13 @@ public class CitaRepository implements CitaDAO {
     }
 
     @Override
+    public long contarPendientes(long mascotaId) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM citas WHERE mascota_id = ? AND estado = 'PROGRAMADA'
+                """, Long.class, mascotaId);
+    }
+
+    @Override
     public int atender(long id, String diagnostico) {
         return jdbc.update("""
                 UPDATE citas SET estado = 'ATENDIDA', diagnostico = ? WHERE id = ? AND estado = 'PROGRAMADA'

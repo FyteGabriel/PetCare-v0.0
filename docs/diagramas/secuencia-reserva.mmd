@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor Personal
+    participant UI as citas.jsp
+    control CitaController as C
+    control CitaServiceImpl as S
+    participant D as DAO / MySQL
+    Personal->>UI: Completar mascota, servicio y turno
+    UI->>C: POST /citas/guardar
+    C->>S: agendar(mascotaId, servicioId, turno)
+    activate S
+    S->>S: Validar fecha futura y bloque de 30 min
+    S->>D: bloquear(mascotaId) y bloquear(servicioId)
+    D-->>S: Fichas registradas y estado activo
+    S->>D: turnoOcupado(), tienePendiente(), contarPendientes(mascotaId)
+    D-->>S: Disponibilidad y cantidad pendientes
+    alt turno ocupado / misma reserva / dos pendientes
+      S-->>C: IllegalArgumentException
+      C-->>UI: Redirigir con mensaje de error
+    else reserva permitida
+      S->>S: calcularMonto(precio, vip) RN1 y RN2
+      S->>D: guardar(Cita PROGRAMADA, montoFinal)
+      D-->>S: Inserción confirmada / COMMIT
+      S-->>C: Monto acordado
+      C-->>UI: Redirigir a GET /citas
+    end
+    deactivate S
+    UI-->>Personal: Agenda y resultado de la operación

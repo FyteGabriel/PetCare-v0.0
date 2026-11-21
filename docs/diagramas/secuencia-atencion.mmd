@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor Personal
+    participant UI as citas.jsp
+    control CitaController as C
+    control CitaServiceImpl as S
+    participant D as CitaRepository / MySQL
+    Personal->>UI: Elegir cita PROGRAMADA
+    alt registrar atención
+      UI->>C: POST /citas/atender (id, diagnostico)
+      C->>S: atender(id, diagnostico)
+      S->>S: Validar diagnóstico
+      S->>D: UPDATE estado = ATENDIDA, diagnostico WHERE id = ? AND estado = PROGRAMADA
+    else cancelar
+      UI->>C: POST /citas/cancelar (id)
+      C->>S: cancelar(id)
+      S->>D: UPDATE estado = CANCELADA WHERE id = ? AND estado = PROGRAMADA
+    end
+    D-->>S: Cantidad de filas actualizadas
+    alt una fila actualizada
+      S-->>C: Operación completada
+    Note over S,D : El conteo de pendientes disminuye (RN4). El monto acordado se conserva (RN2).
+      C-->>UI: Redirigir con mensaje de éxito
+    else cero filas actualizadas
+      S-->>C: IllegalArgumentException
+      C-->>UI: Redirigir con mensaje de error
+    end
+    UI-->>Personal: Estado actualizado o rechazo

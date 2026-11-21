@@ -20,8 +20,8 @@
             </option>
         </c:forEach>
     </select>
-    <label for="precio">Precio S/</label>
-    <input class="form-control mb-3" id="precio" name="precio" type="number" min="0.01"
+    <label for="precio">Precio S/ (mínimo 10.00)</label>
+    <input class="form-control mb-3" id="precio" name="precio" type="number" min="10.00"
            max="9999999999.99" step="0.01" value="${registro.precio}" required>
 
     <button class="btn btn-primary" type="submit">Guardar</button>

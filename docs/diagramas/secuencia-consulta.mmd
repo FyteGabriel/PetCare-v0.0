@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor Personal
+    participant UI as citas.jsp
+    control CitaController as C
+    control CitaServiceImpl as S
+    participant D as CitaRepository / MySQL
+    Personal->>UI: Abrir agenda
+    UI->>C: GET /citas
+    C->>S: listar()
+    S->>D: listar()
+    D->>D: SELECT con JOIN de las cinco entidades
+    D->>D: mapear(ResultSet, fila) extraer monto_final almacenado
+    D-->>S: List<Cita>
+    S-->>C: Citas con sus relaciones
+    C-->>UI: Modelo con registros y vista "citas"
+    UI-->>Personal: Monto, estado, mascota y servicio
+    Note over UI,D: RN2. Cambiar la tarifa o condición VIP conserva el monto de la cita reservada. Una nueva cita usa los valores vigentes.

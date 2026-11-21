@@ -46,6 +46,11 @@ public class CategoriaRepository implements CategoriaDAO {
         }
     }
 
+    @Override
+    public boolean bloquear(long id) {
+        return !jdbc.queryForList("SELECT id FROM categorias WHERE id = ? FOR UPDATE", Long.class, id).isEmpty();
+    }
+
     private Categoria mapear(ResultSet rs, int fila) throws SQLException {
         return new Categoria(rs.getLong("id"), rs.getString("nombre"));
     }

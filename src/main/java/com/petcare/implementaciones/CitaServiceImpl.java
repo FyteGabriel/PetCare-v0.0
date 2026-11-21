@@ -68,6 +68,10 @@ public class CitaServiceImpl implements CitaService {
             throw new IllegalArgumentException("La mascota ya tiene una cita pendiente para ese servicio.");
         }
 
+        if (citas.contarPendientes(mascotaId) >= 2) {
+            throw new IllegalArgumentException("La mascota puede tener como máximo dos citas programadas. Atiende o cancela una antes de reservar otra.");
+        }
+
         BigDecimal monto = calcularMonto(servicio.getPrecio(), mascota.getCliente().isVip());
         try {
             citas.guardar(new Cita(null, turno, "PROGRAMADA", null, monto, mascota, servicio));

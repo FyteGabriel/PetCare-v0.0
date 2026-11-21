@@ -70,7 +70,7 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn2ValidaBloquesYLiberaSoloAlCancelar() {
+    void validaBloquesYLiberaSoloAlCancelar() {
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, consulta, turno.minusMinutes(15)));
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, consulta, turno.plusSeconds(1)));
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, consulta, turno.minusWeeks(2)));
@@ -83,7 +83,7 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn3RechazaLaMismaCombinacionHastaCerrarLaPendiente() {
+    void rechazaLaMismaCombinacionHastaCerrarLaPendiente() {
         citas.agendar(luna, vacuna, turno);
         citas.agendar(luna, consulta, turno.plusMinutes(30));
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, vacuna, turno.plusHours(1)));
@@ -93,7 +93,7 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn4DesactivaSoloTrasResolverLasCitasYConservaElHistorial() {
+    void desactivaSoloTrasResolverLasCitasYConservaElHistorial() {
         citas.agendar(luna, vacuna, turno);
         assertThrows(IllegalArgumentException.class, () -> mascotas.desactivar(luna));
         assertTrue(mascotas.buscar(luna).isActivo());
@@ -105,7 +105,7 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn5ConservaEstadoYDiagnosticoDeUnaCitaCerrada() {
+    void conservaEstadoYDiagnosticoDeUnaCitaCerrada() {
         citas.agendar(luna, consulta, turno);
         long id = citaDe(luna).getId();
         assertThrows(IllegalArgumentException.class, () -> citas.atender(id, " "));
@@ -143,6 +143,89 @@ class JdbcFlujosTests {
     @Test
     void noDuplicaLaReservaPendienteConSolicitudesSimultaneas() throws Exception {
         assertEquals(1, reservasSimultaneas(luna, turno.plusMinutes(30)));
+    }
+
+    @Test
+    void rn2ConservaElMontoAcordadoAlCambiarTarifaYVip() {
+        citas.agendar(luna, consulta, turno);
+        long id = citaDe(luna).getId();
+        var servicio = servicios.buscar(consulta);
+        servicios.actualizar(consulta, servicio.getNombre(), new BigDecimal("120.00"), servicio.getCategoria().getId());
+        var propietario = mascotas.buscar(luna).getCliente();
+        clientes.actualizar(propietario.getId(), propietario.getNombre(), false);
+        assertEquals(new BigDecimal("85.00"), citas.buscar(id).getMontoFinal());
+        citas.atender(id, "Control.");
+        assertEquals(new BigDecimal("85.00"), citas.buscar(id).getMontoFinal());
+        assertEquals(new BigDecimal("120.00"), citas.agendar(luna, consulta, turno.plusMinutes(30)));
+    }
+
+    @Test
+    void rn3ExigeTarifaMinimaEnAltaYEdicionPeroPermiteVipSobreElMinimo() {
+        long categoria = servicios.buscar(consulta).getCategoria().getId();
+        assertThrows(IllegalArgumentException.class,
+                () -> servicios.registrar("Control", new BigDecimal("9.99"), categoria));
+        assertThrows(IllegalArgumentException.class,
+                () -> servicios.actualizar(consulta, "Consulta", new BigDecimal("9.99"), categoria));
+        servicios.actualizar(consulta, "Consulta", new BigDecimal("10.00"), categoria);
+        assertEquals(new BigDecimal("8.50"), citas.agendar(luna, consulta, turno));
+    }
+
+    @Test
+    void rn4LimitaADosPendientesPorMascotaYRecuperaCupoAlCerrar() {
+        long categoria = servicios.buscar(consulta).getCategoria().getId();
+        servicios.registrar("Control", new BigDecimal("20.00"), categoria);
+        long control = servicios.listar().get(2).getId();
+        citas.agendar(luna, consulta, turno);
+        citas.agendar(luna, vacuna, turno.plusMinutes(30));
+        assertThrows(IllegalArgumentException.class,
+                () -> citas.agendar(luna, control, turno.plusHours(1)));
+        citas.cancelar(citaDe(luna).getId());
+        citas.agendar(luna, control, turno.plusHours(1));
+        assertEquals(2L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM citas WHERE mascota_id = ? AND estado = 'PROGRAMADA'", Long.class, luna));
+    }
+
+    @Test
+    void rn5EvitaDuplicarNombreEnCategoriaIncluidosServiciosInactivos() {
+        long categoria = servicios.buscar(consulta).getCategoria().getId();
+        assertThrows(IllegalArgumentException.class,
+                () -> servicios.registrar(" consulta ", new BigDecimal("30.00"), categoria));
+        assertThrows(IllegalArgumentException.class,
+                () -> servicios.actualizar(vacuna, "Consulta", new BigDecimal("30.00"), categoria));
+        servicios.actualizar(consulta, "Consulta", new BigDecimal("100.00"), categoria);
+        servicios.desactivar(consulta);
+        assertThrows(IllegalArgumentException.class,
+                () -> servicios.registrar("Consulta", new BigDecimal("30.00"), categoria));
+        categorias.registrar("Especialidades");
+        long otraCategoria = categorias.listar().get(1).getId();
+        servicios.registrar("Consulta", new BigDecimal("30.00"), otraCategoria);
+        assertEquals(3, servicios.listar().size());
+    }
+
+    @Test
+    void rn4SerializaElUltimoCupoEntreServiciosDiferentes() throws Exception {
+        long categoria = servicios.buscar(consulta).getCategoria().getId();
+        servicios.registrar("Control", new BigDecimal("20.00"), categoria);
+        long control = servicios.listar().get(2).getId();
+        citas.agendar(luna, consulta, turno);
+        var inicio = new CountDownLatch(1);
+        var hilos = Executors.newFixedThreadPool(2);
+        try {
+            var primera = hilos.submit(() -> {
+                inicio.await();
+                try { citas.agendar(luna, vacuna, turno.plusMinutes(30)); return 1; }
+                catch (IllegalArgumentException error) { return 0; }
+            });
+            var segunda = hilos.submit(() -> {
+                inicio.await();
+                try { citas.agendar(luna, control, turno.plusHours(1)); return 1; }
+                catch (IllegalArgumentException error) { return 0; }
+            });
+            inicio.countDown();
+            assertEquals(1, primera.get(10, TimeUnit.SECONDS) + segunda.get(10, TimeUnit.SECONDS));
+        } finally {
+            hilos.shutdownNow();
+        }
     }
 
     private int reservasSimultaneas(long segundaMascota, LocalDateTime segundoTurno) throws Exception {
