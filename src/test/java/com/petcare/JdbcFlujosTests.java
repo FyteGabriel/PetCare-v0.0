@@ -10,6 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.*;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
@@ -27,7 +33,9 @@ import static org.junit.jupiter.api.Assertions.*;
         "spring.datasource.url=jdbc:mysql://${PETCARE_DB_HOST:127.0.0.1}:${PETCARE_DB_PORT:3306}/petcare_agenda_pruebas",
         "petcare.datos-ejemplo.enabled=false"
 })
+@AutoConfigureMockMvc
 class JdbcFlujosTests {
+    @Autowired MockMvc mvc;
     @Autowired ClienteService clientes;
     @Autowired CategoriaService categorias;
     @Autowired MascotaService mascotas;
@@ -59,6 +67,24 @@ class JdbcFlujosTests {
         consulta = servicios.listar().get(0).getId();
         vacuna = servicios.listar().get(1).getId();
         turno = LocalDate.now(ZoneId.of("America/Lima")).with(TemporalAdjusters.next(DayOfWeek.SATURDAY)).atTime(10, 30);
+    }
+
+    @Test
+    void cancelarDesdeAtencionDevuelveElMismoTurnoAlPanel() throws Exception {
+        var sesion = new MockHttpSession();
+        sesion.setAttribute("usuario", "admin");
+        var horario = turno.plusWeeks(1);
+        String panel = "/citas?fecha=" + horario.toLocalDate();
+        citas.agendar(luna, consulta, horario);
+        mvc.perform(get(panel).session(sesion))
+                .andExpect(model().attribute("horarios", not(hasItem(horario))));
+        mvc.perform(post("/atencion/cancelar").session(sesion)
+                        .param("id", citaDe(luna).getId().toString()))
+                .andExpect(redirectedUrl(panel));
+        mvc.perform(get(panel).session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));
+        mvc.perform(get("/citas").session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));
+        citas.agendar(max, vacuna, horario);
+        mvc.perform(get(panel).session(sesion)).andExpect(model().attribute("horarios", not(hasItem(horario))));
     }
 
     @Test

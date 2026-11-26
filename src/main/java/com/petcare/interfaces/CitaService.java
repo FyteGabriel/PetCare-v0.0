@@ -12,6 +12,6 @@ public interface CitaService {
     Cita buscar(long id);
     BigDecimal agendar(long mascotaId, long servicioId, LocalDateTime turno);
     void atender(long id, String diagnostico);
-    void cancelar(long id);
+    LocalDate cancelar(long id);
     List<Map<String, Object>> resumenDiario(LocalDate desde, LocalDate hasta);
 }

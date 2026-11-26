@@ -118,11 +118,12 @@ public class CitaServiceImpl implements CitaService {
         return monto;
     }
 
-    private void bloquearPropietario(long citaId) {
+    private Cita bloquearPropietario(long citaId) {
         var cita = citas.buscar(citaId);
         if (cita == null || !clientes.bloquear(cita.getMascota().getCliente().getId())) {
             throw new IllegalArgumentException("La cita ya no existe.");
         }
+        return cita;
     }
 
     @Override
@@ -139,10 +140,11 @@ public class CitaServiceImpl implements CitaService {
 
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void cancelar(long id) {
-        bloquearPropietario(id);
+    public LocalDate cancelar(long id) {
+        var cita = bloquearPropietario(id);
         if (citas.cancelar(id) == 0) {
             throw new IllegalArgumentException("Solo se puede cancelar una cita programada.");
         }
+        return cita.getFechaHora().toLocalDate();
     }
 }

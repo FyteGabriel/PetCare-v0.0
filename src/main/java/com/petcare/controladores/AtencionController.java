@@ -33,9 +33,9 @@ public class AtencionController {
 
     @PostMapping({"/atencion/cancelar", "/citas/cancelar"})
     public String cancelar(@RequestParam long id, RedirectAttributes redirect) {
-        citas.cancelar(id);
-        redirect.addFlashAttribute("mensaje", "Cita cancelada. El turno queda libre.");
-        return "redirect:/atencion";
+        var fecha = citas.cancelar(id);
+        redirect.addFlashAttribute("mensaje", "Cita cancelada. Se actualizaron los horarios.");
+        return "redirect:/citas?fecha=" + fecha;
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

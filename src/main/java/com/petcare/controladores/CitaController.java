@@ -7,13 +7,13 @@ import com.petcare.modelos.Mascota;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -35,10 +35,12 @@ public class CitaController {
 
     @GetMapping
     public String pantalla(@RequestParam(required = false) Long editar,
-                           @RequestParam(required = false) LocalDate fecha, Model model) {
+                           @RequestParam(required = false) LocalDate fecha, HttpSession sesion, Model model) {
         if (editar != null) return "redirect:/atencion?editar=" + editar;
         var ahora = LocalDateTime.now(ZoneId.of("America/Lima"));
+        if (fecha == null) fecha = (LocalDate) sesion.getAttribute("fechaAgenda");
         if (fecha == null) fecha = ahora.toLocalDate().plusDays(1);
+        sesion.setAttribute("fechaAgenda", fecha);
         var ocupados = new HashSet<LocalDateTime>();
         for (var cita : citaService.listar()) {
             if (!"CANCELADA".equals(cita.getEstado())) ocupados.add(cita.getFechaHora());
@@ -58,14 +60,12 @@ public class CitaController {
     public String guardar(@RequestParam long mascotaId, @RequestParam long servicioId,
                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime turno,
                           RedirectAttributes redirect) {
-        var monto = citaService.agendar(mascotaId, servicioId, turno);
-        redirect.addFlashAttribute("mensaje", "Cita programada. Monto final: S/ " + monto);
+        try {
+            var monto = citaService.agendar(mascotaId, servicioId, turno);
+            redirect.addFlashAttribute("mensaje", "Cita programada. Monto final: S/ " + monto);
+        } catch (IllegalArgumentException error) {
+            redirect.addFlashAttribute("error", error.getMessage());
+        }
         return "redirect:/citas?fecha=" + turno.toLocalDate();
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public String error(IllegalArgumentException error, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("error", error.getMessage());
-        return "redirect:/citas";
     }
 }

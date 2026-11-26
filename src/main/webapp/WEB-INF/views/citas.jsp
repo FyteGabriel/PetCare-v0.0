@@ -35,7 +35,7 @@
             <button class="btn btn-primary" ${empty horarios ? 'disabled' : ''}>Agendar cita</button>
         </form>
     </section>
-    <fieldset class="col-lg-8">
+    <fieldset id="horarios" class="col-lg-8" data-url="${base}/citas?fecha=${fecha}">
         <legend class="h5">Horarios disponibles · ${fecha}</legend>
         <c:if test="${empty horarios}"><p>No quedan turnos libres para esta fecha.</p></c:if>
         <div class="d-flex flex-wrap gap-2">
@@ -48,6 +48,7 @@
     </fieldset>
 </div>
 
+<script src="${base}/js/citas.js" defer></script>
 </main>
 </body>
 </html>
