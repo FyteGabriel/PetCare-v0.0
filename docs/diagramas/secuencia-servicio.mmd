@@ -1,8 +1,8 @@
 sequenceDiagram
     actor Personal
     participant UI as servicios.jsp
-    control ServicioController as C
-    control ServicioServiceImpl as S
+    participant C as ServicioController
+    participant S as ServicioServiceImpl
     participant D as ServicioRepository / MySQL
     Personal->>UI: Registrar o editar servicio
     UI->>C: POST /servicios/guardar o /actualizar
@@ -17,5 +17,5 @@ sequenceDiagram
       S-->>C: IllegalArgumentException
       C-->>UI: Redirigir con mensaje de error
     end
-    Note over UI,D: La categoría Urgencias activa el recargo RN2. La categoría Control permite el beneficio RN5. Los descuentos se calculan al agendar.
+    Note over UI,D: La categoría Urgencias determina el recargo RN2 al reservar.
     UI-->>Personal: Catálogo actualizado

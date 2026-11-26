@@ -62,11 +62,11 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void rn1ConservaVipSinAcumularBienvenida() {
+    void rn1AplicaElDescuentoSoloAlPropietarioVip() {
         assertEquals(new BigDecimal("85.00"), citas.agendar(luna, consulta, turno));
-        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno.plusMinutes(30)));
+        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusMinutes(30)));
         assertEquals(new BigDecimal("85.00"), citaDe(luna).getMontoFinal());
-        assertEquals(new BigDecimal("90.00"), citaDe(max).getMontoFinal());
+        assertEquals(new BigDecimal("100.00"), citaDe(max).getMontoFinal());
     }
 
     @Test
@@ -149,85 +149,20 @@ class JdbcFlujosTests {
     void rn2RecargaUrgenciasAntesDeAplicarUnDescuento() {
         long urgente = servicioEn("Urgencias", "Atención inmediata", "100.00");
         assertEquals(new BigDecimal("102.00"), citas.agendar(luna, urgente, turno));
-        assertEquals(new BigDecimal("108.00"), citas.agendar(max, urgente, turno.plusMinutes(30)));
+        assertEquals(new BigDecimal("120.00"), citas.agendar(max, urgente, turno.plusMinutes(30)));
         citas.atender(citaDe(max).getId(), "Atención.");
         assertEquals(new BigDecimal("120.00"), citas.agendar(max, urgente, turno.plusHours(1)));
     }
 
     @Test
-    void rn3BienvenidaSeUsaUnaVezYSeRecuperaSiSeCancela() {
-        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno));
-        assertEquals(new BigDecimal("80.00"), citas.agendar(max, vacuna, turno.plusMinutes(30)));
-        var primera = citas.listar().stream()
-                .filter(cita -> cita.getServicio().getId() == consulta).findFirst().orElseThrow();
-        citas.cancelar(primera.getId());
-        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(1)));
-        for (var cita : citas.listar()) {
-            if ("PROGRAMADA".equals(cita.getEstado())) citas.cancelar(cita.getId());
-        }
-        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno.plusHours(2)));
-        citas.atender(citaDe(max).getId(), "Control.");
-        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(3)));
-    }
-
-    @Test
-    void rn4FamiliaUsaSoloMascotasActivasYNoAcumulaVip() {
-        long propietario = mascotas.buscar(max).getCliente().getId();
-        mascotas.registrar("Nube", propietario);
-        long nube = mascotas.listar().get(2).getId();
-        assertEquals(new BigDecimal("90.00"), citas.agendar(max, consulta, turno));
-        citas.atender(citaDe(max).getId(), "Primera atención.");
-        assertEquals(new BigDecimal("95.00"), citas.agendar(nube, consulta, turno.plusMinutes(30)));
-        citas.cancelar(citaDe(nube).getId());
-        mascotas.desactivar(nube);
-        assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(1)));
-        citas.atender(citaDe(max).getId(), "Segunda atención.");
-        clientes.actualizar(propietario, "Bruno", true);
-        assertEquals(new BigDecimal("85.00"), citas.agendar(max, consulta, turno.plusHours(2)));
-    }
-
-    @Test
-    void rn5RegalaUnControlPorCadaCincoAtencionesConCosto() {
+    void laTarifaRegularSeConservaConVariasMascotasYAtenciones() {
+        mascotas.registrar("Nube", mascotas.buscar(max).getCliente().getId());
         long control = servicioEn("Control", "Revisión", "40.00");
-        completar(luna, consulta, 4);
-        assertEquals(new BigDecimal("34.00"), citas.agendar(luna, control, turno.plusDays(1)));
-        citas.cancelar(citaDe(luna).getId());
-        citas.agendar(luna, consulta, turno.plusHours(4));
-        long quinta = citas.listar().stream().filter(cita -> "PROGRAMADA".equals(cita.getEstado()))
-                .findFirst().orElseThrow().getId();
-        citas.atender(quinta, "Quinta atención.");
-        assertEquals(new BigDecimal("0.00"), citas.agendar(luna, control, turno.plusDays(1)));
-        citas.cancelar(citaDe(luna).getId());
-        assertEquals(new BigDecimal("0.00"), citas.agendar(luna, control, turno.plusDays(1).plusHours(1)));
-        citas.atender(citaDe(luna).getId(), "Control bonificado.");
-        assertEquals(new BigDecimal("34.00"), citas.agendar(luna, control, turno.plusDays(2)));
-    }
-
-    @Test
-    void rn5ComparteElBeneficioDelPropietarioYSerializaSuUso() throws Exception {
-        long control = servicioEn("Control", "Revisión", "40.00");
-        long propietario = mascotas.buscar(luna).getCliente().getId();
-        mascotas.registrar("Nube", propietario);
-        long nube = mascotas.listar().get(2).getId();
-        completar(luna, consulta, 5);
-        var inicio = new CountDownLatch(1);
-        var hilos = Executors.newFixedThreadPool(2);
-        try {
-            var primera = hilos.submit(() -> {
-                inicio.await();
-                return citas.agendar(luna, control, turno.plusDays(1));
-            });
-            var segunda = hilos.submit(() -> {
-                inicio.await();
-                return citas.agendar(nube, control, turno.plusDays(1).plusMinutes(30));
-            });
-            inicio.countDown();
-            var montos = java.util.List.of(primera.get(10, TimeUnit.SECONDS), segunda.get(10, TimeUnit.SECONDS));
-            assertEquals(1L, montos.stream().filter(m -> m.signum() == 0).count());
-            assertEquals(1L, montos.stream().filter(m -> m.compareTo(new BigDecimal("34.00")) == 0).count());
-        } finally {
-            hilos.shutdownNow();
+        for (int i = 0; i < 5; i++) {
+            assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(i)));
+            citas.atender(citaDe(max).getId(), "Atención registrada.");
         }
+        assertEquals(new BigDecimal("40.00"), citas.agendar(max, control, turno.plusDays(1)));
     }
 
     @Test
@@ -253,13 +188,6 @@ class JdbcFlujosTests {
         long categoriaId = categorias.listar().get(categorias.listar().size() - 1).getId();
         servicios.registrar(nombre, new BigDecimal(precio), categoriaId);
         return servicios.listar().get(servicios.listar().size() - 1).getId();
-    }
-
-    private void completar(long mascota, long servicio, int cantidad) {
-        for (int i = 0; i < cantidad; i++) {
-            citas.agendar(mascota, servicio, turno.plusHours(i));
-            citas.atender(citaDe(mascota).getId(), "Atención con costo.");
-        }
     }
 
     private int reservasSimultaneas(long segundaMascota, LocalDateTime segundoTurno) throws Exception {

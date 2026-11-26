@@ -77,31 +77,6 @@ public class CitaRepository implements CitaDAO {
     }
 
     @Override
-    public boolean tieneReservasVigentes(long clienteId) {
-        return jdbc.queryForObject("""
-                SELECT COUNT(*) FROM citas a JOIN mascotas m ON m.id = a.mascota_id
-                WHERE m.cliente_id = ? AND a.estado IN ('PROGRAMADA', 'ATENDIDA')
-                """, Long.class, clienteId) > 0;
-    }
-
-    @Override
-    public long contarAtencionesConCosto(long clienteId) {
-        return jdbc.queryForObject("""
-                SELECT COUNT(*) FROM citas a JOIN mascotas m ON m.id = a.mascota_id
-                WHERE m.cliente_id = ? AND a.estado = 'ATENDIDA' AND a.monto_final > 0
-                """, Long.class, clienteId);
-    }
-
-    @Override
-    public long contarControlesBonificados(long clienteId) {
-        return jdbc.queryForObject("""
-                SELECT COUNT(*) FROM citas a JOIN mascotas m ON m.id = a.mascota_id
-                WHERE m.cliente_id = ? AND a.estado IN ('PROGRAMADA', 'ATENDIDA')
-                  AND a.monto_final = 0
-                """, Long.class, clienteId);
-    }
-
-    @Override
     public int atender(long id, String diagnostico) {
         return jdbc.update("""
                 UPDATE citas SET estado = 'ATENDIDA', diagnostico = ? WHERE id = ? AND estado = 'PROGRAMADA'

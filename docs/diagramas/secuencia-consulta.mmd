@@ -1,8 +1,8 @@
 sequenceDiagram
     actor Personal
     participant UI as citas.jsp
-    control CitaController as C
-    control CitaServiceImpl as S
+    participant C as CitaController
+    participant S as CitaServiceImpl
     participant D as CitaRepository / MySQL
     Personal->>UI: Consultar agenda
     UI->>C: GET /citas
@@ -14,4 +14,4 @@ sequenceDiagram
     S-->>C: Registros para el modelo
     C-->>UI: Renderizar vista "citas"
     UI-->>Personal: Mostrar importe y estado de cada cita
-    Note over UI,D: monto_final es el resultado guardado al reservar. Puede incluir recargo, un descuento o la bonificación de Control por S/ 0,00.
+    Note over UI,D: La agenda muestra el monto guardado y el estado actual de cada cita.

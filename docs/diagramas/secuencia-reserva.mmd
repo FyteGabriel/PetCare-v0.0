@@ -1,8 +1,8 @@
 sequenceDiagram
     actor Personal
     participant UI as citas.jsp
-    control CitaController as C
-    control CitaServiceImpl as S
+    participant C as CitaController
+    participant S as CitaServiceImpl
     participant D as DAO / MySQL
     Personal->>UI: Confirmar mascota, servicio y turno
     UI->>C: POST /citas/guardar
@@ -10,10 +10,10 @@ sequenceDiagram
     S->>D: Bloquear propietario, mascota y servicio
     S->>S: Validar fichas, turno y reserva pendiente
     alt datos válidos
-      S->>D: Consultar historial y mascotas activas
-      D-->>S: Condición VIP y conteos del propietario
+      S->>D: Consultar condición VIP del propietario
+      D-->>S: Condición VIP
       S->>S: calcularMonto(servicio, clienteId)
-    Note over S,D: Control bonificado disponible (RN5) -> S/ 0. En otro caso, Urgencias +20 % (RN2). Un descuento por prioridad: VIP 15 % (RN1), bienvenida 10 % (RN3), familia 5 % (RN4) o tarifa completa.
+    Note over S,D: RN3 impide duplicar una cita pendiente. RN2 aplica Urgencias y RN1 el descuento VIP.
       S->>D: guardar(Cita PROGRAMADA, monto_final)
       D-->>S: Inserción confirmada
       S-->>C: Monto final

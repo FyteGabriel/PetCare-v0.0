@@ -13,9 +13,6 @@ public interface CitaDAO {
     boolean turnoOcupado(LocalDateTime turno);
     boolean tienePendientes(long mascotaId);
     boolean tienePendiente(long mascotaId, long servicioId);
-    boolean tieneReservasVigentes(long clienteId);
-    long contarAtencionesConCosto(long clienteId);
-    long contarControlesBonificados(long clienteId);
     int atender(long id, String diagnostico);
     int cancelar(long id);
     List<Map<String, Object>> resumenDiario(LocalDate desde, LocalDate hasta);

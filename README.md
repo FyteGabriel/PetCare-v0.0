@@ -31,19 +31,9 @@ En PowerShell, puedes ejecutar `.\mvnw.cmd spring-boot:run` y comprobar el proye
 
 La base anterior `petcare` se conserva. Esta versión usa el esquema simplificado de `petcare_agenda`.
 
-## Probar las cinco reglas
+## Demostración de las cinco reglas
 
-Usa los módulos **Citas** y **Mascotas**. La pantalla sugiere mañana a las 10:30. Si ya ocupaste ese turno, elige otro horario futuro a la hora en punto o a la media hora.
-
-| Regla | Caso aceptado | Caso alternativo o rechazado |
-| --- | --- | --- |
-| RN1. Descuento VIP | Agenda Consulta general para Luna. Guarda S/ 85.00. | Agenda Consulta general para Max en otro turno. Guarda S/ 100.00, también en fin de semana. |
-| RN2. Bloques de 30 minutos | Agenda un turno libre a las 10:30. | Prueba a las 10:15 o en un turno ya ocupado. Si cancelas una cita programada, puedes reutilizar su turno. |
-| RN3. Una pendiente por mascota y servicio | Con Vacunación pendiente para Luna, agenda otro servicio en un turno libre. | Intenta otra Vacunación para Luna. Cancela la pendiente y vuelve a intentarlo en un turno libre. |
-| RN4. Desactivar mascotas | Desactiva a Nala, que solo tiene una cita atendida. | Intenta desactivar a Luna con Vacunación pendiente. Resuelve sus citas pendientes y repite la baja. |
-| RN5. Estado definitivo | Cancela una cita programada o atiéndela indicando un diagnóstico. | Abre el detalle de una cita atendida o cancelada. El estado final se conserva y ya no admite acciones. El servidor también rechaza una segunda solicitud de atención o cancelación. |
-
-Si ya consumiste un caso de demostración, puedes registrar otra mascota o cita desde las mismas pantallas y repetirlo. Las reglas usan el estado y la fecha elegidos en la operación.
+Consulta la [guía de exposición manual](docs/DEMOSTRACION_REGLAS.md) para verificar el descuento VIP, el recargo de Urgencias, la reserva pendiente por mascota y servicio, la baja de mascotas y el cierre definitivo de citas desde las pantallas del sistema.
 
 ## Dashboard
 

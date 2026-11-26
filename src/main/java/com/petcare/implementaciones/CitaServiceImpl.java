@@ -24,8 +24,6 @@ import java.util.Map;
 public class CitaServiceImpl implements CitaService {
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
     private static final BigDecimal TARIFA_VIP = new BigDecimal("0.85");
-    private static final BigDecimal TARIFA_BIENVENIDA = new BigDecimal("0.90");
-    private static final BigDecimal TARIFA_FAMILIAR = new BigDecimal("0.95");
     private static final BigDecimal RECARGO_URGENCIAS = new BigDecimal("1.20");
 
     private final CitaDAO citas;
@@ -95,12 +93,6 @@ public class CitaServiceImpl implements CitaService {
 
     private BigDecimal calcularMonto(Servicio servicio, long clienteId) {
         String categoria = servicio.getCategoria().getNombre().trim();
-        long atencionesConCosto = citas.contarAtencionesConCosto(clienteId);
-        long controlesUsados = citas.contarControlesBonificados(clienteId);
-        if ("Control".equalsIgnoreCase(categoria) && atencionesConCosto / 5 > controlesUsados) {
-            return new BigDecimal("0.00");
-        }
-
         BigDecimal tarifa = servicio.getPrecio();
         if ("Urgencias".equalsIgnoreCase(categoria)) {
             tarifa = tarifa.multiply(RECARGO_URGENCIAS);
@@ -109,10 +101,6 @@ public class CitaServiceImpl implements CitaService {
         BigDecimal factor = BigDecimal.ONE;
         if (clientes.buscar(clienteId).isVip()) {
             factor = TARIFA_VIP;
-        } else if (!citas.tieneReservasVigentes(clienteId)) {
-            factor = TARIFA_BIENVENIDA;
-        } else if (mascotas.contarActivas(clienteId) >= 2) {
-            factor = TARIFA_FAMILIAR;
         }
         BigDecimal monto = tarifa.multiply(factor).setScale(2, RoundingMode.HALF_UP);
         if (monto.compareTo(new BigDecimal("9999999999.99")) > 0) {

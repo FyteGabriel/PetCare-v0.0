@@ -1,8 +1,8 @@
 sequenceDiagram
     actor Personal
     participant UI as citas.jsp
-    control CitaController as C
-    control CitaServiceImpl as S
+    participant C as CitaController
+    participant S as CitaServiceImpl
     participant D as DAO / MySQL
     Personal->>UI: Elegir una cita programada
     alt registrar atención
@@ -22,5 +22,5 @@ sequenceDiagram
       S-->>C: IllegalArgumentException
       C-->>UI: Redirigir con mensaje de error
     end
-    Note over S,D: Una atención con monto positivo suma para RN5. Un Control gratuito consume su oportunidad al reservarlo y la conserva al atenderlo. Cancelarlo devuelve esa oportunidad.
+    Note over S,D: RN5 permite cerrar solo citas PROGRAMADAS. La agenda conserva el estado final.
     UI-->>Personal: Mostrar estado y resultado
