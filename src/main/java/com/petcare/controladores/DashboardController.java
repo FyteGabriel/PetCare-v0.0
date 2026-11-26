@@ -1,7 +1,7 @@
 package com.petcare.controladores;
 
-import com.petcare.interfaces.CitaService;
-import com.petcare.interfaces.ClienteService;
+import com.petcare.servicios.CitaService;
+import com.petcare.servicios.ClienteService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

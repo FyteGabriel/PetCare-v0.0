@@ -1,12 +1,9 @@
 package com.petcare.controladores;
 
-import com.petcare.interfaces.ServicioService;
-import com.petcare.interfaces.CategoriaService;
-import org.springframework.dao.DataIntegrityViolationException;
+import com.petcare.servicios.ServicioService;
+import com.petcare.servicios.CategoriaService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,50 +13,38 @@ import java.math.BigDecimal;
 
 @Controller
 @RequestMapping("/servicios")
-public class ServicioController {
+public class ServicioController extends ControladorCatalogo {
     private final ServicioService servicioService;
     private final CategoriaService categorias;
 
     public ServicioController(ServicioService servicioService, CategoriaService categorias) {
+        super("servicios", servicioService);
         this.servicioService = servicioService;
         this.categorias = categorias;
     }
 
-    @GetMapping
-    public String pantalla(@RequestParam(required = false) Long editar, Model model) {
-        model.addAttribute("registros", servicioService.listar());
-        if (editar != null) model.addAttribute("registro", servicioService.buscar(editar));
-        model.addAttribute("categorias", categorias.listar().stream().filter(c -> c.isActiva()).toList());
-        return "servicios";
+    @Override
+    protected void cargarOpciones(Model model) {
+        model.addAttribute("categorias", categorias.listar().stream().filter(c -> c.activa()).toList());
     }
 
     @PostMapping("/guardar")
     public String guardar(@RequestParam String nombre, @RequestParam BigDecimal precio, @RequestParam long categoriaId,
                           RedirectAttributes redirect) {
         servicioService.registrar(nombre, precio, categoriaId);
-        redirect.addFlashAttribute("mensaje", "Servicio registrado.");
-        return "redirect:/servicios";
+        return confirmar(redirect, "Servicio registrado.");
     }
 
     @PostMapping("/actualizar")
     public String actualizar(@RequestParam long id, @RequestParam String nombre, @RequestParam BigDecimal precio, @RequestParam long categoriaId,
                              RedirectAttributes redirect) {
         servicioService.actualizar(id, nombre, precio, categoriaId);
-        redirect.addFlashAttribute("mensaje", "Servicio actualizado.");
-        return "redirect:/servicios";
+        return confirmar(redirect, "Servicio actualizado.");
     }
 
     @PostMapping("/desactivar")
     public String desactivar(@RequestParam long id, RedirectAttributes redirect) {
         servicioService.desactivar(id);
-        redirect.addFlashAttribute("mensaje", "Servicio desactivado.");
-        return "redirect:/servicios";
-    }
-
-    @ExceptionHandler({IllegalArgumentException.class, DataIntegrityViolationException.class})
-    public String error(RuntimeException error, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("error", error instanceof IllegalArgumentException
-                ? error.getMessage() : "El registro relacionado ya no está disponible.");
-        return "redirect:/servicios";
+        return confirmar(redirect, "Servicio desactivado.");
     }
 }

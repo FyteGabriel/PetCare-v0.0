@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ attribute name="titulo" required="true" %>
 <%@ attribute name="columnas" required="true" %>
+<%@ variable name-given="fila" variable-class="java.lang.Object" scope="NESTED" %>
 <h2 class="h5">${titulo}</h2>
 <c:if test="${empty requestScope.registros}"><p>No hay registros.</p></c:if>
 <div class="table-responsive">
@@ -13,6 +14,10 @@
                 </c:forTokens>
             </tr>
         </thead>
-        <tbody><jsp:doBody/></tbody>
+        <tbody>
+            <c:forEach items="${requestScope.registros}" var="fila">
+                <tr><jsp:doBody/></tr>
+            </c:forEach>
+        </tbody>
     </table>
 </div>

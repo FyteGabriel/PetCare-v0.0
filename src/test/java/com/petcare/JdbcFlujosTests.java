@@ -1,10 +1,10 @@
 package com.petcare;
 
-import com.petcare.interfaces.CategoriaService;
-import com.petcare.interfaces.CitaService;
-import com.petcare.interfaces.ClienteService;
-import com.petcare.interfaces.MascotaService;
-import com.petcare.interfaces.ServicioService;
+import com.petcare.servicios.CategoriaService;
+import com.petcare.servicios.CitaService;
+import com.petcare.servicios.ClienteService;
+import com.petcare.servicios.MascotaService;
+import com.petcare.servicios.ServicioService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,15 +57,15 @@ class JdbcFlujosTests {
         clientes.registrar("Ana", true);
         clientes.registrar("Bruno", false);
         categorias.registrar("General");
-        long categoria = categorias.listar().get(0).getId();
-        mascotas.registrar("Luna", clientes.listar().get(0).getId());
-        mascotas.registrar("Max", clientes.listar().get(1).getId());
-        luna = mascotas.listar().get(0).getId();
-        max = mascotas.listar().get(1).getId();
+        long categoria = categorias.listar().get(0).id();
+        mascotas.registrar("Luna", clientes.listar().get(0).id());
+        mascotas.registrar("Max", clientes.listar().get(1).id());
+        luna = mascotas.listar().get(0).id();
+        max = mascotas.listar().get(1).id();
         servicios.registrar("Consulta", new BigDecimal("100.00"), categoria);
         servicios.registrar("Vacunación", new BigDecimal("80.00"), categoria);
-        consulta = servicios.listar().get(0).getId();
-        vacuna = servicios.listar().get(1).getId();
+        consulta = servicios.listar().get(0).id();
+        vacuna = servicios.listar().get(1).id();
         turno = LocalDate.now(ZoneId.of("America/Lima")).with(TemporalAdjusters.next(DayOfWeek.SATURDAY)).atTime(10, 30);
     }
 
@@ -79,7 +79,7 @@ class JdbcFlujosTests {
         mvc.perform(get(panel).session(sesion))
                 .andExpect(model().attribute("horarios", not(hasItem(horario))));
         mvc.perform(post("/atencion/cancelar").session(sesion)
-                        .param("id", citaDe(luna).getId().toString()))
+                        .param("id", citaDe(luna).id().toString()))
                 .andExpect(redirectedUrl(panel));
         mvc.perform(get(panel).session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));
         mvc.perform(get("/citas").session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));
@@ -91,8 +91,8 @@ class JdbcFlujosTests {
     void rn1AplicaElDescuentoSoloAlPropietarioVip() {
         assertEquals(new BigDecimal("85.00"), citas.agendar(luna, consulta, turno));
         assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusMinutes(30)));
-        assertEquals(new BigDecimal("85.00"), citaDe(luna).getMontoFinal());
-        assertEquals(new BigDecimal("100.00"), citaDe(max).getMontoFinal());
+        assertEquals(new BigDecimal("85.00"), citaDe(luna).montoFinal());
+        assertEquals(new BigDecimal("100.00"), citaDe(max).montoFinal());
     }
 
     @Test
@@ -102,9 +102,9 @@ class JdbcFlujosTests {
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, consulta, turno.minusWeeks(2)));
         citas.agendar(luna, consulta, turno);
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(max, vacuna, turno));
-        citas.cancelar(citaDe(luna).getId());
+        citas.cancelar(citaDe(luna).id());
         citas.agendar(max, vacuna, turno);
-        citas.atender(citaDe(max).getId(), "Control normal.");
+        citas.atender(citaDe(max).id(), "Control normal.");
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, vacuna, turno));
     }
 
@@ -113,8 +113,8 @@ class JdbcFlujosTests {
         citas.agendar(luna, vacuna, turno);
         citas.agendar(luna, consulta, turno.plusMinutes(30));
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, vacuna, turno.plusHours(1)));
-        var pendiente = citas.listar().stream().filter(cita -> cita.getServicio().getId() == vacuna).findFirst().orElseThrow();
-        citas.cancelar(pendiente.getId());
+        var pendiente = citas.listar().stream().filter(cita -> cita.servicio().id() == vacuna).findFirst().orElseThrow();
+        citas.cancelar(pendiente.id());
         citas.agendar(luna, vacuna, turno.plusHours(1));
     }
 
@@ -122,49 +122,49 @@ class JdbcFlujosTests {
     void desactivaSoloTrasResolverLasCitasYConservaElHistorial() {
         citas.agendar(luna, vacuna, turno);
         assertThrows(IllegalArgumentException.class, () -> mascotas.desactivar(luna));
-        assertTrue(mascotas.buscar(luna).isActivo());
-        citas.cancelar(citaDe(luna).getId());
+        assertTrue(mascotas.buscar(luna).activo());
+        citas.cancelar(citaDe(luna).id());
         mascotas.desactivar(luna);
-        assertFalse(mascotas.buscar(luna).isActivo());
-        assertEquals("CANCELADA", citaDe(luna).getEstado());
+        assertFalse(mascotas.buscar(luna).activo());
+        assertEquals("CANCELADA", citaDe(luna).estado());
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(luna, consulta, turno.plusHours(1)));
     }
 
     @Test
     void conservaEstadoYDiagnosticoDeUnaCitaCerrada() {
         citas.agendar(luna, consulta, turno);
-        long id = citaDe(luna).getId();
+        long id = citaDe(luna).id();
         assertThrows(IllegalArgumentException.class, () -> citas.atender(id, " "));
         citas.atender(id, "Control normal.");
         assertThrows(IllegalArgumentException.class, () -> citas.cancelar(id));
         assertThrows(IllegalArgumentException.class, () -> citas.atender(id, "Otro diagnóstico"));
-        assertEquals("ATENDIDA", citas.buscar(id).getEstado());
-        assertEquals("Control normal.", citas.buscar(id).getDiagnostico());
+        assertEquals("ATENDIDA", citas.buscar(id).estado());
+        assertEquals("Control normal.", citas.buscar(id).diagnostico());
         citas.agendar(max, consulta, turno.plusMinutes(30));
-        long otra = citaDe(max).getId();
+        long otra = citaDe(max).id();
         citas.cancelar(otra);
         assertThrows(IllegalArgumentException.class, () -> citas.atender(otra, "Control normal."));
-        assertEquals("CANCELADA", citas.buscar(otra).getEstado());
+        assertEquals("CANCELADA", citas.buscar(otra).estado());
     }
 
     @Test
     void protegeClientesYConservaElHistorialAlDesactivarCategorias() {
-        assertThrows(IllegalArgumentException.class, () -> clientes.eliminar(mascotas.buscar(luna).getCliente().getId()));
-        long usada = servicios.buscar(consulta).getCategoria().getId();
+        assertThrows(IllegalArgumentException.class, () -> clientes.eliminar(mascotas.buscar(luna).cliente().id()));
+        long usada = servicios.buscar(consulta).categoria().id();
         citas.agendar(luna, consulta, turno);
         categorias.eliminar(usada);
-        assertFalse(categorias.buscar(usada).isActiva());
-        assertTrue(citas.listar().stream().anyMatch(c -> c.getServicio().getId() == consulta));
+        assertFalse(categorias.buscar(usada).activa());
+        assertTrue(citas.listar().stream().anyMatch(c -> c.servicio().id() == consulta));
         assertThrows(IllegalArgumentException.class, () -> citas.agendar(max, consulta, turno.plusMinutes(30)));
         assertThrows(IllegalArgumentException.class, () -> servicios.registrar("Nuevo", BigDecimal.TEN, usada));
         clientes.registrar("Sin mascota", false);
-        long cliente = clientes.listar().get(2).getId();
+        long cliente = clientes.listar().get(2).id();
         clientes.eliminar(cliente);
         assertNull(clientes.buscar(cliente));
         categorias.registrar("Sin servicio");
-        long categoria = categorias.listar().get(1).getId();
+        long categoria = categorias.listar().get(1).id();
         categorias.eliminar(categoria);
-        assertFalse(categorias.buscar(categoria).isActiva());
+        assertFalse(categorias.buscar(categoria).activa());
     }
 
     @Test
@@ -182,29 +182,29 @@ class JdbcFlujosTests {
         long urgente = servicioEn("Urgencias", "Atención inmediata", "100.00");
         assertEquals(new BigDecimal("102.00"), citas.agendar(luna, urgente, turno));
         assertEquals(new BigDecimal("120.00"), citas.agendar(max, urgente, turno.plusMinutes(30)));
-        citas.atender(citaDe(max).getId(), "Atención.");
+        citas.atender(citaDe(max).id(), "Atención.");
         assertEquals(new BigDecimal("120.00"), citas.agendar(max, urgente, turno.plusHours(1)));
     }
 
     @Test
     void laTarifaRegularSeConservaConVariasMascotasYAtenciones() {
-        mascotas.registrar("Nube", mascotas.buscar(max).getCliente().getId());
+        mascotas.registrar("Nube", mascotas.buscar(max).cliente().id());
         long control = servicioEn("Control", "Revisión", "40.00");
         for (int i = 0; i < 5; i++) {
             assertEquals(new BigDecimal("100.00"), citas.agendar(max, consulta, turno.plusHours(i)));
-            citas.atender(citaDe(max).getId(), "Atención registrada.");
+            citas.atender(citaDe(max).id(), "Atención registrada.");
         }
         assertEquals(new BigDecimal("40.00"), citas.agendar(max, control, turno.plusDays(1)));
     }
 
     @Test
     void sustituyeElMinimoYCupoAnterioresSinRestringirNombres() {
-        long categoria = servicios.buscar(consulta).getCategoria().getId();
+        long categoria = servicios.buscar(consulta).categoria().id();
         servicios.registrar("Consulta", new BigDecimal("5.00"), categoria);
         servicios.registrar("Control", new BigDecimal("5.00"), categoria);
         citas.agendar(luna, consulta, turno);
         citas.agendar(luna, vacuna, turno.plusMinutes(30));
-        long tercero = servicios.listar().get(2).getId();
+        long tercero = servicios.listar().get(2).id();
         assertEquals(new BigDecimal("4.25"), citas.agendar(luna, tercero, turno.plusHours(1)));
     }
 
@@ -217,9 +217,9 @@ class JdbcFlujosTests {
 
     private long servicioEn(String categoria, String nombre, String precio) {
         categorias.registrar(categoria);
-        long categoriaId = categorias.listar().get(categorias.listar().size() - 1).getId();
+        long categoriaId = categorias.listar().get(categorias.listar().size() - 1).id();
         servicios.registrar(nombre, new BigDecimal(precio), categoriaId);
-        return servicios.listar().get(servicios.listar().size() - 1).getId();
+        return servicios.listar().get(servicios.listar().size() - 1).id();
     }
 
     private int reservasSimultaneas(long segundaMascota, LocalDateTime segundoTurno) throws Exception {
@@ -248,6 +248,6 @@ class JdbcFlujosTests {
     }
 
     private com.petcare.modelos.Cita citaDe(long mascotaId) {
-        return citas.listar().stream().filter(cita -> cita.getMascota().getId() == mascotaId).findFirst().orElseThrow();
+        return citas.listar().stream().filter(cita -> cita.mascota().id() == mascotaId).findFirst().orElseThrow();
     }
 }

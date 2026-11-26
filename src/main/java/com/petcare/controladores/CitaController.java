@@ -1,8 +1,8 @@
 package com.petcare.controladores;
 
-import com.petcare.interfaces.CitaService;
-import com.petcare.interfaces.MascotaService;
-import com.petcare.interfaces.ServicioService;
+import com.petcare.servicios.CitaService;
+import com.petcare.servicios.MascotaService;
+import com.petcare.servicios.ServicioService;
 import com.petcare.modelos.Mascota;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -17,8 +17,6 @@ import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.HashSet;
 
 @Controller
 @RequestMapping("/citas")
@@ -41,18 +39,10 @@ public class CitaController {
         if (fecha == null) fecha = (LocalDate) sesion.getAttribute("fechaAgenda");
         if (fecha == null) fecha = ahora.toLocalDate().plusDays(1);
         sesion.setAttribute("fechaAgenda", fecha);
-        var ocupados = new HashSet<LocalDateTime>();
-        for (var cita : citaService.listar()) {
-            if (!"CANCELADA".equals(cita.getEstado())) ocupados.add(cita.getFechaHora());
-        }
-        var libres = new ArrayList<LocalDateTime>();
-        for (var hora = fecha.atTime(8, 0); hora.isBefore(fecha.atTime(18, 0)); hora = hora.plusMinutes(30)) {
-            if (hora.isAfter(ahora) && !ocupados.contains(hora)) libres.add(hora);
-        }
         model.addAttribute("fecha", fecha);
-        model.addAttribute("horarios", libres);
-        model.addAttribute("mascotasActivas", mascotaService.listar().stream().filter(Mascota::isActivo).toList());
-        model.addAttribute("serviciosActivos", servicioService.listar().stream().filter(s -> s.isActivo() && s.getCategoria().isActiva()).toList());
+        model.addAttribute("horarios", citaService.horariosDisponibles(fecha, ahora));
+        model.addAttribute("mascotasActivas", mascotaService.listar().stream().filter(Mascota::activo).toList());
+        model.addAttribute("serviciosActivos", servicioService.listar().stream().filter(s -> s.activo() && s.categoria().activa()).toList());
         return "citas";
     }
 

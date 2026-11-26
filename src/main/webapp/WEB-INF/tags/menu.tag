@@ -1,4 +1,5 @@
-<%@ page pageEncoding="UTF-8" %>
+<%@ tag pageEncoding="UTF-8" body-content="scriptless" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="conSesion" value="${not empty sessionScope.usuario}"/>
 <nav class="navbar" aria-label="Menú principal">
     <div class="container-fluid justify-content-start gap-2">

@@ -2,7 +2,7 @@
 <c:set var="programada" value="${registro.estado == 'PROGRAMADA'}"/>
 <section class="mb-4">
     <h2 class="h5">${programada ? 'Registrar atención' : 'Detalle de cita'}</h2>
-    <p><c:out value="${registro.mascota.nombre}"/> · ${registro.turno}</p>
+    <p><c:out value="${registro.mascota.nombre}"/> · ${registro.turno()}</p>
     <c:choose>
         <c:when test="${programada}">
             <form action="${base}/atencion/atender" method="post">
