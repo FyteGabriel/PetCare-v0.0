@@ -1,11 +1,8 @@
-<%@ page pageEncoding="UTF-8" %>
-<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
-<pet:pagina titulo="Login">
-    <form class="col-md-6 mx-auto" action="${base}/login" method="post">
-        <label for="usuario">Usuario</label>
-        <input class="form-control mb-3" id="usuario" name="usuario" autocomplete="username" required>
-        <label for="clave">Contraseña</label>
-        <input class="form-control mb-3" id="clave" name="clave" type="password" autocomplete="current-password" required>
-        <button class="btn btn-primary" type="submit">Ingresar</button>
-    </form>
-</pet:pagina>
+<%@ page pageEncoding="UTF-8" %><%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="titulo" value="Login"/><%@ include file="componentes/cabecera.jspf" %>
+<form action="${base}/login" method="post">
+    <p>Usuario: <input name="usuario" required></p>
+    <p>Contraseña: <input name="clave" type="password" required></p>
+    <button>Ingresar</button>
+</form>
+<%@ include file="componentes/pie.jspf" %>

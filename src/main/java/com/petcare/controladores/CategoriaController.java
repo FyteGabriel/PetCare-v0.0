@@ -1,39 +1,49 @@
 package com.petcare.controladores;
 
-import com.petcare.servicios.CategoriaService;
+import com.petcare.interfaces.CategoriaService;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/categorias")
-public class CategoriaController extends ControladorCatalogo {
-    private final CategoriaService categoriaService;
+public class CategoriaController {
+    private final CategoriaService categorias;
 
-    public CategoriaController(CategoriaService categoriaService) {
-        super("categorias", categoriaService);
-        this.categoriaService = categoriaService;
+    public CategoriaController(CategoriaService categorias) { this.categorias = categorias; }
+
+    @GetMapping
+    public String pantalla(@RequestParam(required = false) Long editar, Model model) {
+        model.addAttribute("registros", categorias.listar());
+        if (editar != null) model.addAttribute("registro", categorias.buscar(editar));
+        return "categorias";
     }
 
     @PostMapping("/guardar")
-    public String guardar(@RequestParam String nombre,
-                          RedirectAttributes redirect) {
-        categoriaService.registrar(nombre);
-        return confirmar(redirect, "Categoría registrada.");
+    public String guardar(@RequestParam String nombre, RedirectAttributes redirect) {
+        categorias.registrar(nombre);
+        redirect.addFlashAttribute("mensaje", "Categoría registrada.");
+        return "redirect:/categorias";
     }
 
     @PostMapping("/actualizar")
-    public String actualizar(@RequestParam long id, @RequestParam String nombre,
-                             RedirectAttributes redirect) {
-        categoriaService.actualizar(id, nombre);
-        return confirmar(redirect, "Categoría actualizada.");
+    public String actualizar(@RequestParam long id, @RequestParam String nombre, RedirectAttributes redirect) {
+        categorias.actualizar(id, nombre);
+        redirect.addFlashAttribute("mensaje", "Categoría actualizada.");
+        return "redirect:/categorias";
     }
 
-    @PostMapping({"/desactivar", "/eliminar"})
+    @PostMapping("/eliminar")
     public String eliminar(@RequestParam long id, RedirectAttributes redirect) {
-        categoriaService.eliminar(id);
-        return confirmar(redirect, "Categoría desactivada.");
+        categorias.eliminar(id);
+        redirect.addFlashAttribute("mensaje", "Categoría eliminada.");
+        return "redirect:/categorias";
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public String error(IllegalArgumentException e, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", e.getMessage());
+        return "redirect:/categorias";
     }
 }

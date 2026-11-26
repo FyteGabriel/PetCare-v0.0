@@ -10,24 +10,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class InicioController {
     @GetMapping("/")
-    public String inicio() {
-        return "redirect:/login";
-    }
+    public String inicio() { return "redirect:/login"; }
 
     @GetMapping("/login")
-    public String login() {
-        return "login";
-    }
+    public String login() { return "login"; }
 
     @GetMapping("/publicidad")
-    public String publicidad() {
-        return "publicidad";
-    }
+    public String publicidad() { return "publicidad"; }
 
     @GetMapping("/contacto")
-    public String contacto() {
-        return "contacto";
-    }
+    public String contacto() { return "contacto"; }
 
     @PostMapping("/login")
     public String ingresar(@RequestParam String usuario, @RequestParam String clave,
@@ -36,9 +28,8 @@ public class InicioController {
             redirect.addFlashAttribute("error", "Usuario o contraseña incorrectos.");
             return "redirect:/login";
         }
-        var session = request.getSession();
+        request.getSession().setAttribute("usuario", "admin");
         request.changeSessionId();
-        session.setAttribute("usuario", "admin");
         return "redirect:/dashboard";
     }
 

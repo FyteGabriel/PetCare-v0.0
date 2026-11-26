@@ -1,10 +1,10 @@
 package com.petcare;
 
-import com.petcare.servicios.CategoriaService;
-import com.petcare.servicios.CitaService;
-import com.petcare.servicios.ClienteService;
-import com.petcare.servicios.MascotaService;
-import com.petcare.servicios.ServicioService;
+import com.petcare.interfaces.CatalogoService;
+import com.petcare.interfaces.CategoriaService;
+import com.petcare.interfaces.CitaService;
+import com.petcare.interfaces.ClienteService;
+import com.petcare.interfaces.MascotaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +39,7 @@ class JdbcFlujosTests {
     @Autowired ClienteService clientes;
     @Autowired CategoriaService categorias;
     @Autowired MascotaService mascotas;
-    @Autowired ServicioService servicios;
+    @Autowired CatalogoService servicios;
     @Autowired CitaService citas;
     @Autowired JdbcTemplate jdbc;
 
@@ -70,7 +70,7 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void cancelarDesdeAtencionDevuelveElMismoTurnoAlPanel() throws Exception {
+    void cancelarDesdeCitasDevuelveElMismoTurnoAlPanel() throws Exception {
         var sesion = new MockHttpSession();
         sesion.setAttribute("usuario", "admin");
         var horario = turno.plusWeeks(1);
@@ -78,11 +78,10 @@ class JdbcFlujosTests {
         citas.agendar(luna, consulta, horario);
         mvc.perform(get(panel).session(sesion))
                 .andExpect(model().attribute("horarios", not(hasItem(horario))));
-        mvc.perform(post("/atencion/cancelar").session(sesion)
+        mvc.perform(post("/citas/cancelar").session(sesion)
                         .param("id", citaDe(luna).id().toString()))
                 .andExpect(redirectedUrl(panel));
         mvc.perform(get(panel).session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));
-        mvc.perform(get("/citas").session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));
         citas.agendar(max, vacuna, horario);
         mvc.perform(get(panel).session(sesion)).andExpect(model().attribute("horarios", not(hasItem(horario))));
     }
@@ -148,15 +147,11 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void protegeClientesYConservaElHistorialAlDesactivarCategorias() {
+    void protegeClientesYCategoriasConRegistrosAsociados() {
         assertThrows(IllegalArgumentException.class, () -> clientes.eliminar(mascotas.buscar(luna).cliente().id()));
         long usada = servicios.buscar(consulta).categoria().id();
-        citas.agendar(luna, consulta, turno);
-        categorias.eliminar(usada);
-        assertFalse(categorias.buscar(usada).activa());
-        assertTrue(citas.listar().stream().anyMatch(c -> c.servicio().id() == consulta));
-        assertThrows(IllegalArgumentException.class, () -> citas.agendar(max, consulta, turno.plusMinutes(30)));
-        assertThrows(IllegalArgumentException.class, () -> servicios.registrar("Nuevo", BigDecimal.TEN, usada));
+        assertThrows(IllegalArgumentException.class, () -> categorias.eliminar(usada));
+        assertNotNull(categorias.buscar(usada));
         clientes.registrar("Sin mascota", false);
         long cliente = clientes.listar().get(2).id();
         clientes.eliminar(cliente);
@@ -164,7 +159,7 @@ class JdbcFlujosTests {
         categorias.registrar("Sin servicio");
         long categoria = categorias.listar().get(1).id();
         categorias.eliminar(categoria);
-        assertFalse(categorias.buscar(categoria).activa());
+        assertNull(categorias.buscar(categoria));
     }
 
     @Test

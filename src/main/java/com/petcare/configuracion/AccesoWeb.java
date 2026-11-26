@@ -11,15 +11,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class AccesoWeb implements WebMvcConfigurer, HandlerInterceptor {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this).addPathPatterns("/dashboard", "/categorias/**", "/servicios/**",
-                "/clientes/**", "/mascotas/**", "/citas/**", "/atencion/**");
+        registry.addInterceptor(this).addPathPatterns(
+                "/dashboard", "/categorias/**", "/servicios/**", "/clientes/**", "/mascotas/**", "/citas/**");
     }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
         var session = request.getSession(false);
-        if (session != null && session.getAttribute("usuario") != null) return true;
+        if (session != null && session.getAttribute("usuario") != null) {
+            return true;
+        }
         response.sendRedirect(request.getContextPath() + "/login");
         return false;
     }

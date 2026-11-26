@@ -1,33 +1,34 @@
-<%@ page pageEncoding="UTF-8" %>
-<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<pet:pagina titulo="Mascotas">
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <pet:editor ruta="${base}/mascotas" tituloNuevo="Nueva mascota" etiquetaNombre="Nombre">
-                <label for="clienteId">Propietario</label>
-                <select class="form-select mb-3" id="clienteId" name="clienteId" ${not empty registro ? 'disabled' : 'required'}>
-                    <option value="">Seleccionar</option>
-                    <c:forEach items="${clientes}" var="cliente">
-                        <option value="${cliente.id}" ${cliente.id == registro.cliente.id ? 'selected' : ''}>
-                            <c:out value="${cliente.nombre}"/>
-                        </option>
-                    </c:forEach>
-                </select>
-            </pet:editor>
-        </div>
-        <div class="col-lg-8">
-            <pet:listado titulo="Consulta de mascotas" columnas="Nombre,Propietario,Estado,Acciones">
-                <td><c:out value="${fila.nombre}"/></td>
-                <td><c:out value="${fila.cliente.nombre}"/></td>
-                <td>${fila.activo ? 'Activa' : 'Inactiva'}</td>
-                <td class="text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" href="${base}/mascotas?editar=${fila.id}">Editar</a>
-                    <c:if test="${fila.activo}">
-                        <pet:accion ruta="${base}/mascotas/desactivar" id="${fila.id}" texto="Desactivar"/>
-                    </c:if>
-                </td>
-            </pet:listado>
-        </div>
-    </div>
-</pet:pagina>
+<%@ page pageEncoding="UTF-8" %><%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="titulo" value="Mascotas"/><%@ include file="componentes/cabecera.jspf" %>
+<c:set var="editando" value="${not empty registro}"/>
+<form action="${base}/mascotas/${editando ? 'actualizar' : 'guardar'}" method="post" class="mb-3">
+    Nombre: <input name="nombre" value="<c:out value="${registro.nombre}"/>" maxlength="120" required>
+    Propietario:
+    <select name="clienteId" ${editando ? 'disabled' : 'required'}>
+        <option value="">Seleccionar</option>
+        <c:forEach items="${clientes}" var="c">
+            <option value="${c.id}" ${c.id == registro.cliente.id ? 'selected' : ''}><c:out value="${c.nombre}"/></option>
+        </c:forEach>
+    </select>
+    <button>Guardar</button>
+    <c:if test="${editando}"><input type="hidden" name="id" value="${registro.id}"> <a href="${base}/mascotas">Volver</a></c:if>
+</form>
+<table class="table table-sm">
+    <tr><th>Nombre</th><th>Propietario</th><th>Estado</th><th>Acciones</th></tr>
+    <c:forEach items="${registros}" var="fila">
+        <tr>
+            <td><c:out value="${fila.nombre}"/></td>
+            <td><c:out value="${fila.cliente.nombre}"/></td>
+            <td>${fila.activo ? 'Activa' : 'Inactiva'}</td>
+            <td>
+                <a href="${base}/mascotas?editar=${fila.id}">Editar</a>
+                <c:if test="${fila.activo}">
+                    <form class="d-inline" action="${base}/mascotas/desactivar" method="post">
+                        <button name="id" value="${fila.id}">Desactivar</button>
+                    </form>
+                </c:if>
+            </td>
+        </tr>
+    </c:forEach>
+</table>
+<%@ include file="componentes/pie.jspf" %>

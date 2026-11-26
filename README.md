@@ -33,7 +33,7 @@ La base anterior `petcare` se conserva. Esta versión usa el esquema simplificad
 
 ## Demostración de las cinco reglas
 
-Desde las pantallas se pueden comprobar el descuento VIP, el recargo de Urgencias, los turnos libres, la jornada y la baja lógica de categorías.
+Desde las pantallas se pueden comprobar el descuento VIP, el recargo de Urgencias, los turnos libres, la jornada y la eliminación de categorías sin servicios asociados.
 
 ## Dashboard
 

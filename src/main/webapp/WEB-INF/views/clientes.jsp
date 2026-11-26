@@ -1,26 +1,25 @@
-<%@ page pageEncoding="UTF-8" %>
-<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<pet:pagina titulo="Clientes">
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <pet:editor ruta="${base}/clientes" tituloNuevo="Nuevo cliente" etiquetaNombre="Nombre completo">
-                <div class="form-check mb-3">
-                    <input class="form-check-input" id="vip" type="checkbox" name="vip" value="true"
-                           ${registro.vip ? 'checked' : ''}>
-                    <label class="form-check-label" for="vip">Cliente VIP</label>
-                </div>
-            </pet:editor>
-        </div>
-        <div class="col-lg-8">
-            <pet:listado titulo="Consulta de clientes" columnas="Nombre,VIP,Acciones">
-                <td><c:out value="${fila.nombre}"/></td>
-                <td>${fila.vip ? 'Sí' : 'No'}</td>
-                <td class="text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" href="${base}/clientes?editar=${fila.id}">Editar</a>
-                    <pet:accion ruta="${base}/clientes/eliminar" id="${fila.id}" texto="Eliminar"/>
-                </td>
-            </pet:listado>
-        </div>
-    </div>
-</pet:pagina>
+<%@ page pageEncoding="UTF-8" %><%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="titulo" value="Clientes"/><%@ include file="componentes/cabecera.jspf" %>
+<c:set var="editando" value="${not empty registro}"/>
+<form action="${base}/clientes/${editando ? 'actualizar' : 'guardar'}" method="post" class="mb-3">
+    Nombre: <input name="nombre" value="<c:out value="${registro.nombre}"/>" maxlength="120" required>
+    <label><input type="checkbox" name="vip" value="true" ${registro.vip ? 'checked' : ''}> VIP</label>
+    <button>Guardar</button>
+    <c:if test="${editando}"><input type="hidden" name="id" value="${registro.id}"> <a href="${base}/clientes">Volver</a></c:if>
+</form>
+<table class="table table-sm">
+    <tr><th>Nombre</th><th>VIP</th><th>Acciones</th></tr>
+    <c:forEach items="${registros}" var="fila">
+        <tr>
+            <td><c:out value="${fila.nombre}"/></td>
+            <td>${fila.vip ? 'Sí' : 'No'}</td>
+            <td>
+                <a href="${base}/clientes?editar=${fila.id}">Editar</a>
+                <form class="d-inline" action="${base}/clientes/eliminar" method="post">
+                    <button name="id" value="${fila.id}">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+    </c:forEach>
+</table>
+<%@ include file="componentes/pie.jspf" %>

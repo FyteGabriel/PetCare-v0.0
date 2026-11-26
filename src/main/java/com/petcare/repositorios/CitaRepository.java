@@ -1,10 +1,12 @@
 package com.petcare.repositorios;
 
+import com.petcare.interfaces.CitaDAO;
 import com.petcare.modelos.Categoria;
 import com.petcare.modelos.Cita;
 import com.petcare.modelos.Cliente;
 import com.petcare.modelos.Mascota;
 import com.petcare.modelos.Servicio;
+import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -16,22 +18,31 @@ import java.util.List;
 import java.util.Map;
 
 @Repository
-public class CitaRepository extends RepositorioJdbc<Cita> {
+public class CitaRepository implements CitaDAO {
     private static final String CONSULTA = """
             SELECT a.id, a.fecha_hora, a.estado, a.diagnostico, a.monto_final,
                    m.id AS mascota_id, m.nombre AS mascota, m.activo AS mascota_activa,
                    c.id AS cliente_id, c.nombre AS cliente, c.vip,
                    s.id AS servicio_id, s.nombre AS servicio, s.precio, s.activo AS servicio_activo,
-                   k.id AS categoria_id, k.nombre AS categoria, k.activa AS categoria_activa
+                   k.id AS categoria_id, k.nombre AS categoria
             FROM citas a
             JOIN mascotas m ON m.id = a.mascota_id
             JOIN clientes c ON c.id = m.cliente_id
             JOIN servicios s ON s.id = a.servicio_id
             JOIN categorias k ON k.id = s.categoria_id
             """;
+    private final JdbcTemplate jdbc;
 
     public CitaRepository(JdbcTemplate jdbc) {
-        super(jdbc, CONSULTA, "a.id", "a.fecha_hora DESC, a.id DESC", CitaRepository::mapear);
+        this.jdbc = jdbc;
+    }
+
+    public List<Cita> listar() {
+        return jdbc.query(CONSULTA + " ORDER BY a.fecha_hora DESC, a.id DESC", this::mapear);
+    }
+
+    public Cita buscar(long id) {
+        return DataAccessUtils.singleResult(jdbc.query(CONSULTA + " WHERE a.id = ?", this::mapear, id));
     }
 
     public void guardar(Cita cita) {
@@ -93,11 +104,11 @@ public class CitaRepository extends RepositorioJdbc<Cita> {
                 """, desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay());
     }
 
-    private static Cita mapear(ResultSet rs, int fila) throws SQLException {
+    private Cita mapear(ResultSet rs, int fila) throws SQLException {
         Cliente cliente = new Cliente(rs.getLong("cliente_id"), rs.getString("cliente"), rs.getBoolean("vip"));
         Mascota mascota = new Mascota(rs.getLong("mascota_id"), rs.getString("mascota"),
                 rs.getBoolean("mascota_activa"), cliente);
-        Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"), rs.getBoolean("categoria_activa"));
+        Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"));
         Servicio servicio = new Servicio(rs.getLong("servicio_id"), rs.getString("servicio"),
                 rs.getBigDecimal("precio"), rs.getBoolean("servicio_activo"), categoria);
         return new Cita(rs.getLong("id"), rs.getObject("fecha_hora", LocalDateTime.class),

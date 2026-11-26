@@ -1,48 +1,55 @@
 package com.petcare.controladores;
 
-import com.petcare.servicios.MascotaService;
-import com.petcare.servicios.ClienteService;
+import com.petcare.interfaces.ClienteService;
+import com.petcare.interfaces.MascotaService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/mascotas")
-public class MascotaController extends ControladorCatalogo {
-    private final MascotaService mascotaService;
+public class MascotaController {
+    private final MascotaService mascotas;
     private final ClienteService clientes;
 
-    public MascotaController(MascotaService mascotaService, ClienteService clientes) {
-        super("mascotas", mascotaService);
-        this.mascotaService = mascotaService;
+    public MascotaController(MascotaService mascotas, ClienteService clientes) {
+        this.mascotas = mascotas;
         this.clientes = clientes;
     }
 
-    @Override
-    protected void cargarOpciones(Model model) {
+    @GetMapping
+    public String pantalla(@RequestParam(required = false) Long editar, Model model) {
+        model.addAttribute("registros", mascotas.listar());
         model.addAttribute("clientes", clientes.listar());
+        if (editar != null) model.addAttribute("registro", mascotas.buscar(editar));
+        return "mascotas";
     }
 
     @PostMapping("/guardar")
-    public String guardar(@RequestParam String nombre, @RequestParam long clienteId,
-                          RedirectAttributes redirect) {
-        mascotaService.registrar(nombre, clienteId);
-        return confirmar(redirect, "Mascota registrada.");
+    public String guardar(@RequestParam String nombre, @RequestParam long clienteId, RedirectAttributes redirect) {
+        mascotas.registrar(nombre, clienteId);
+        redirect.addFlashAttribute("mensaje", "Mascota registrada.");
+        return "redirect:/mascotas";
     }
 
     @PostMapping("/actualizar")
-    public String actualizar(@RequestParam long id, @RequestParam String nombre,
-                             RedirectAttributes redirect) {
-        mascotaService.actualizar(id, nombre);
-        return confirmar(redirect, "Mascota actualizada.");
+    public String actualizar(@RequestParam long id, @RequestParam String nombre, RedirectAttributes redirect) {
+        mascotas.actualizar(id, nombre);
+        redirect.addFlashAttribute("mensaje", "Mascota actualizada.");
+        return "redirect:/mascotas";
     }
 
     @PostMapping("/desactivar")
     public String desactivar(@RequestParam long id, RedirectAttributes redirect) {
-        mascotaService.desactivar(id);
-        return confirmar(redirect, "Mascota desactivada.");
+        mascotas.desactivar(id);
+        redirect.addFlashAttribute("mensaje", "Mascota desactivada.");
+        return "redirect:/mascotas";
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public String error(IllegalArgumentException e, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", e.getMessage());
+        return "redirect:/mascotas";
     }
 }

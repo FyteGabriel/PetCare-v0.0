@@ -1,4 +1,4 @@
-package com.petcare.servicios;
+package com.petcare.implementaciones;
 
 final class Validacion {
     private Validacion() {}

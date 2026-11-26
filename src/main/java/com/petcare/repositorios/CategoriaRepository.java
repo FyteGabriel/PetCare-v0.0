@@ -1,39 +1,47 @@
 package com.petcare.repositorios;
 
+import com.petcare.interfaces.CategoriaDAO;
 import com.petcare.modelos.Categoria;
+import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 @Repository
-public class CategoriaRepository extends RepositorioJdbc<Categoria> {
-    private static final String CONSULTA = "SELECT id, nombre, activa FROM categorias";
+public class CategoriaRepository implements CategoriaDAO {
+    private static final String CONSULTA = "SELECT id, nombre FROM categorias";
+    private final JdbcTemplate jdbc;
 
     public CategoriaRepository(JdbcTemplate jdbc) {
-        super(jdbc, CONSULTA, "id", "id", CategoriaRepository::mapear);
+        this.jdbc = jdbc;
     }
 
-    public void guardar(Categoria r) {
-        if (r.id() == null) {
-            jdbc.update("INSERT INTO categorias (nombre) VALUES (?)", r.nombre());
-        } else {
-            actualizar("UPDATE categorias SET nombre = ? WHERE id = ?",
-                r.nombre(), r.id());
+    public List<Categoria> listar() {
+        return jdbc.query(CONSULTA + " ORDER BY id", this::mapear);
+    }
+
+    public Categoria buscar(long id) {
+        return DataAccessUtils.singleResult(jdbc.query(CONSULTA + " WHERE id = ?", this::mapear, id));
+    }
+
+    public void guardar(Categoria categoria) {
+        if (categoria.id() == null) {
+            jdbc.update("INSERT INTO categorias (nombre) VALUES (?)", categoria.nombre());
+        } else if (jdbc.update("UPDATE categorias SET nombre = ? WHERE id = ?", categoria.nombre(), categoria.id()) == 0) {
+            throw new IllegalArgumentException("La categoría ya no existe.");
         }
     }
 
     public void eliminar(long id) {
-        actualizar("UPDATE categorias SET activa = false WHERE id = ?", id);
+        if (jdbc.update("DELETE FROM categorias WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("La categoría ya no existe.");
+        }
     }
 
-    public boolean bloquearActiva(long id) {
-        return !jdbc.queryForList("SELECT id FROM categorias WHERE id = ? AND activa = true FOR UPDATE",
-                Long.class, id).isEmpty();
-    }
-
-    private static Categoria mapear(ResultSet rs, int fila) throws SQLException {
-        return new Categoria(rs.getLong("id"), rs.getString("nombre"), rs.getBoolean("activa"));
+    private Categoria mapear(ResultSet rs, int fila) throws SQLException {
+        return new Categoria(rs.getLong("id"), rs.getString("nombre"));
     }
 }
