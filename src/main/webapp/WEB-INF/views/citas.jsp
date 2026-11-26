@@ -35,17 +35,7 @@
             <button class="btn btn-primary" ${empty horarios ? 'disabled' : ''}>Agendar cita</button>
         </form>
     </section>
-    <fieldset id="horarios" class="col-lg-8" data-url="${base}/citas?fecha=${fecha}">
-        <legend class="h5">Horarios disponibles · ${fecha}</legend>
-        <c:if test="${empty horarios}"><p>No quedan turnos libres para esta fecha.</p></c:if>
-        <div class="d-flex flex-wrap gap-2">
-            <c:forEach items="${horarios}" var="hora" varStatus="pos">
-                <input class="btn-check" form="reserva" type="radio" name="turno"
-                       id="hora-${pos.index}" value="${hora}" required>
-                <label class="btn btn-outline-secondary" for="hora-${pos.index}">${hora.toLocalTime()}</label>
-            </c:forEach>
-        </div>
-    </fieldset>
+    <%@ include file="componentes/horarios.jspf" %>
 </div>
 
 <script src="${base}/js/citas.js" defer></script>
