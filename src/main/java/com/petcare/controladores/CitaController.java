@@ -36,12 +36,11 @@ public class CitaController {
     @GetMapping
     public String pantalla(@RequestParam(required = false) Long editar,
                            @RequestParam(required = false) LocalDate fecha, Model model) {
-        var registros = citaService.listar();
-        model.addAttribute("registros", registros);
+        if (editar != null) return "redirect:/atencion?editar=" + editar;
         var ahora = LocalDateTime.now(ZoneId.of("America/Lima"));
         if (fecha == null) fecha = ahora.toLocalDate().plusDays(1);
         var ocupados = new HashSet<LocalDateTime>();
-        for (var cita : registros) {
+        for (var cita : citaService.listar()) {
             if (!"CANCELADA".equals(cita.getEstado())) ocupados.add(cita.getFechaHora());
         }
         var libres = new ArrayList<LocalDateTime>();
@@ -50,7 +49,6 @@ public class CitaController {
         }
         model.addAttribute("fecha", fecha);
         model.addAttribute("horarios", libres);
-        if (editar != null) model.addAttribute("registro", citaService.buscar(editar));
         model.addAttribute("mascotasActivas", mascotaService.listar().stream().filter(Mascota::isActivo).toList());
         model.addAttribute("serviciosActivos", servicioService.listar().stream().filter(s -> s.isActivo() && s.getCategoria().isActiva()).toList());
         return "citas";
@@ -63,20 +61,6 @@ public class CitaController {
         var monto = citaService.agendar(mascotaId, servicioId, turno);
         redirect.addFlashAttribute("mensaje", "Cita programada. Monto final: S/ " + monto);
         return "redirect:/citas?fecha=" + turno.toLocalDate();
-    }
-
-    @PostMapping("/atender")
-    public String atender(@RequestParam long id, @RequestParam String diagnostico, RedirectAttributes redirect) {
-        citaService.atender(id, diagnostico);
-        redirect.addFlashAttribute("mensaje", "Cita atendida.");
-        return "redirect:/citas";
-    }
-
-    @PostMapping("/cancelar")
-    public String cancelar(@RequestParam long id, RedirectAttributes redirect) {
-        citaService.cancelar(id);
-        redirect.addFlashAttribute("mensaje", "Cita cancelada. El turno queda libre.");
-        return "redirect:/citas";
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

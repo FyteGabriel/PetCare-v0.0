@@ -12,7 +12,8 @@
                 <a class="nav-link px-2" href="${base}/servicios">Servicios</a>
                 <a class="nav-link px-2" href="${base}/clientes">Clientes</a>
                 <a class="nav-link px-2" href="${base}/mascotas">Mascotas</a>
-                <a class="nav-link px-2" href="${base}/citas">Citas y Atención</a>
+                <a class="nav-link px-2" href="${base}/citas">Citas</a>
+                <a class="nav-link px-2" href="${base}/atencion">Atención</a>
             </c:if>
         </div>
         <c:choose>

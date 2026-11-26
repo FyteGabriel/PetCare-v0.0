@@ -24,7 +24,7 @@ class NavegacionTests {
         for (String ruta : new String[]{"login", "publicidad", "contacto"}) {
             mvc.perform(get("/" + ruta)).andExpect(status().isOk()).andExpect(view().name(ruta));
         }
-        for (String ruta : new String[]{"dashboard", "categorias", "servicios", "clientes", "mascotas", "citas"}) {
+        for (String ruta : new String[]{"dashboard", "categorias", "servicios", "clientes", "mascotas", "citas", "atencion"}) {
             mvc.perform(get("/" + ruta)).andExpect(redirectedUrl("/login"));
         }
         mvc.perform(post("/clientes/guardar").param("nombre", "Sin sesión"))
@@ -38,7 +38,7 @@ class NavegacionTests {
         var respuesta = mvc.perform(post("/login").param("usuario", "admin").param("clave", "admin"))
                 .andExpect(redirectedUrl("/dashboard")).andReturn();
         var sesion = (MockHttpSession) respuesta.getRequest().getSession(false);
-        for (String ruta : new String[]{"dashboard", "categorias", "servicios", "clientes", "mascotas", "citas"}) {
+        for (String ruta : new String[]{"dashboard", "categorias", "servicios", "clientes", "mascotas", "citas", "atencion"}) {
             mvc.perform(get("/" + ruta).session(sesion)).andExpect(status().isOk()).andExpect(view().name(ruta));
         }
         mvc.perform(post("/logout").session(sesion)).andExpect(redirectedUrl("/login"));
