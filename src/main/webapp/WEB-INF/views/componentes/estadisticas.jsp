@@ -15,27 +15,25 @@
     </section>
     <section class="col-xl-9">
         <h2 class="h5">Últimos siete días</h2>
-        <div class="table-responsive">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th scope="col">Fecha</th>
-                        <c:forEach items="${metricas}" var="metrica">
-                            <th scope="col"><c:out value="${metrica.value}"/></th>
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            <c:forEach items="${metricas}" var="metrica">
+                <figure class="col mb-0">
+                    <figcaption>${metrica.value}</figcaption>
+                    <svg viewBox="0 0 360 128" class="w-100" role="img" aria-label="${metrica.value}, últimos siete días">
+                        <path d="M27 20 V99 H339" fill="none" stroke="#adb5bd"/>
+                        <c:forEach items="${dias}" var="dia" varStatus="pos">
+                            <c:set var="valor" value="${dia[metrica.key]}"/>
+                            <c:set var="x" value="${28 + pos.index * 50}"/>
+                            <c:set var="y" value="${98 - 71 * valor / maximos[metrica.key]}"/>
+                            <circle cx="${x}" cy="${y}" r="4" fill="#126074">
+                                <title>${dia.fecha}: ${valor}</title>
+                            </circle>
+                            <text x="${x}" y="${y - 8}" text-anchor="middle" font-size="11">${valor}</text>
+                            <text x="${x}" y="118" text-anchor="middle" font-size="11">${dia.etiqueta}</text>
                         </c:forEach>
-                    </tr>
-                </thead>
-                <tbody>
-                    <c:forEach items="${dias}" var="dia">
-                        <tr>
-                            <th scope="row">${dia.fecha}</th>
-                            <c:forEach items="${metricas}" var="metrica">
-                                <td>${dia[metrica.key]}</td>
-                            </c:forEach>
-                        </tr>
-                    </c:forEach>
-                </tbody>
-            </table>
+                    </svg>
+                </figure>
+            </c:forEach>
         </div>
     </section>
 </div>

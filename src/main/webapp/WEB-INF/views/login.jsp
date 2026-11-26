@@ -11,4 +11,6 @@
     <button class="btn btn-primary" type="submit">Ingresar</button>
 </form>
 
-<%@ include file="componentes/footer.jspf" %>
+</main>
+</body>
+</html>

@@ -18,4 +18,6 @@
 <a class="btn btn-outline-secondary" href="${base}/contacto">Ver contacto</a>
 
 </section>
-<%@ include file="componentes/footer.jspf" %>
+</main>
+</body>
+</html>

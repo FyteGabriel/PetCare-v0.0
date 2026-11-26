@@ -9,4 +9,6 @@
 <p class="small text-secondary" id="estado" role="status">Actualización automática cada 5 segundos.</p>
 <script src="${base}/js/dashboard.js" defer></script>
 
-<%@ include file="componentes/footer.jspf" %>
+</main>
+</body>
+</html>

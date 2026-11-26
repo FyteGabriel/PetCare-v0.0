@@ -33,11 +33,11 @@ La base anterior `petcare` se conserva. Esta versión usa el esquema simplificad
 
 ## Demostración de las cinco reglas
 
-Consulta la [guía de exposición manual](docs/DEMOSTRACION_REGLAS.md) para verificar el descuento VIP, el recargo de Urgencias, los turnos libres, la jornada y la baja lógica de categorías desde las pantallas del sistema.
+Desde las pantallas se pueden comprobar el descuento VIP, el recargo de Urgencias, los turnos libres, la jornada y la baja lógica de categorías.
 
 ## Dashboard
 
-Dos tablas muestran cinco indicadores de hoy y ocho métricas por fecha para los últimos siete días. La vista consulta los datos cada cinco segundos mientras está visible.
+El resumen muestra cinco indicadores de hoy. Ocho diagramas de puntos muestran la actividad diaria de los últimos siete días, con una serie para cada entidad y tres series de atención. La vista consulta los datos cada cinco segundos mientras está visible.
 
 ## Elegir puerto y JDK
 

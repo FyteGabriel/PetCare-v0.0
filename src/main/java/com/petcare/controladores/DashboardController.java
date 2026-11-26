@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -45,6 +46,8 @@ public class DashboardController {
             porFecha.put(fila.get("fecha").toString(), fila);
         }
 
+        var formato = DateTimeFormatter.ofPattern("dd/MM");
+        Map<String, Double> maximos = new HashMap<>();
         List<Map<String, Object>> dias = new ArrayList<>();
         for (LocalDate dia = desde; !dia.isAfter(hoy); dia = dia.plusDays(1)) {
             var fila = new LinkedHashMap<String, Object>();
@@ -52,9 +55,15 @@ public class DashboardController {
             fila.put("programadas", 0);
             for (String campo : metricas.keySet()) fila.put(campo, 0);
             fila.putAll(porFecha.getOrDefault(dia.toString(), Map.of()));
+            fila.put("etiqueta", dia.format(formato));
+            for (String campo : metricas.keySet()) {
+                double valor = ((Number) fila.get(campo)).doubleValue();
+                maximos.merge(campo, Math.max(1, valor), Math::max);
+            }
             dias.add(fila);
         }
 
+        model.addAttribute("maximos", maximos);
         model.addAttribute("metricas", metricas);
         model.addAttribute("dias", dias);
         model.addAttribute("hoy", dias.get(dias.size() - 1));

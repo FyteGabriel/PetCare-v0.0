@@ -1,5 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="pet" tagdir="/WEB-INF/tags" %>
 <c:set var="titulo" value="Citas y Atención"/>
 <%@ include file="componentes/inicio.jspf" %>
 
@@ -70,48 +71,29 @@
         </form>
     </div>
     <div class="col-lg-8">
-        <h2 class="h5">Agenda</h2>
-        <c:if test="${empty registros}">
-            <p>No hay citas.</p>
-        </c:if>
-        <div class="table-responsive">
-            <table class="table table-sm align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Turno</th>
-                        <th scope="col">Mascota</th>
-                        <th scope="col">Servicio</th>
-                        <th scope="col">Monto S/</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <c:forEach items="${registros}" var="cita">
-                        <c:set var="programada" value="${cita.estado == 'PROGRAMADA'}"/>
-                        <tr>
-                            <td class="text-nowrap">${cita.turno}</td>
-                            <td><c:out value="${cita.mascota.nombre}"/></td>
-                            <td><c:out value="${cita.servicio.nombre}"/></td>
-                            <td>${cita.montoFinal}</td>
-                            <td><c:out value="${cita.estado}"/></td>
-                            <td class="text-nowrap">
-                                <a class="btn btn-sm btn-outline-secondary" href="${base}/citas?editar=${cita.id}">
-                                    ${programada ? 'Atender' : 'Ver'}
-                                </a>
-                                <c:if test="${programada}">
-                                    <form class="d-inline" action="${base}/citas/cancelar" method="post"
-                                          onsubmit="return confirm('¿Cancelar esta cita?')">
-                                        <button class="btn btn-sm btn-outline-secondary" name="id" value="${cita.id}">Cancelar</button>
-                                    </form>
-                                </c:if>
-                            </td>
-                        </tr>
-                    </c:forEach>
-                </tbody>
-            </table>
-        </div>
+        <pet:listado titulo="Agenda" columnas="Turno,Mascota,Servicio,Monto S/,Estado,Acciones">
+            <c:forEach items="${registros}" var="cita">
+                <c:set var="programada" value="${cita.estado == 'PROGRAMADA'}"/>
+                <tr>
+                    <td class="text-nowrap">${cita.turno}</td>
+                    <td><c:out value="${cita.mascota.nombre}"/></td>
+                    <td><c:out value="${cita.servicio.nombre}"/></td>
+                    <td>${cita.montoFinal}</td>
+                    <td><c:out value="${cita.estado}"/></td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" href="${base}/citas?editar=${cita.id}">
+                            ${programada ? 'Atender' : 'Ver'}
+                        </a>
+                        <c:if test="${programada}">
+                            <pet:accion ruta="${base}/citas/cancelar" id="${cita.id}" texto="Cancelar"/>
+                        </c:if>
+                    </td>
+                </tr>
+            </c:forEach>
+        </pet:listado>
     </div>
 </div>
 
-<%@ include file="componentes/footer.jspf" %>
+</main>
+</body>
+</html>
