@@ -122,9 +122,15 @@ class JdbcFlujosTests {
     }
 
     @Test
-    void impideEliminarClientesYCategoriasConDependencias() {
+    void protegeClientesYConservaElHistorialAlDesactivarCategorias() {
         assertThrows(IllegalArgumentException.class, () -> clientes.eliminar(mascotas.buscar(luna).getCliente().getId()));
-        assertThrows(IllegalArgumentException.class, () -> categorias.eliminar(servicios.buscar(consulta).getCategoria().getId()));
+        long usada = servicios.buscar(consulta).getCategoria().getId();
+        citas.agendar(luna, consulta, turno);
+        categorias.eliminar(usada);
+        assertFalse(categorias.buscar(usada).isActiva());
+        assertTrue(citas.listar().stream().anyMatch(c -> c.getServicio().getId() == consulta));
+        assertThrows(IllegalArgumentException.class, () -> citas.agendar(max, consulta, turno.plusMinutes(30)));
+        assertThrows(IllegalArgumentException.class, () -> servicios.registrar("Nuevo", BigDecimal.TEN, usada));
         clientes.registrar("Sin mascota", false);
         long cliente = clientes.listar().get(2).getId();
         clientes.eliminar(cliente);
@@ -132,7 +138,7 @@ class JdbcFlujosTests {
         categorias.registrar("Sin servicio");
         long categoria = categorias.listar().get(1).getId();
         categorias.eliminar(categoria);
-        assertNull(categorias.buscar(categoria));
+        assertFalse(categorias.buscar(categoria).isActiva());
     }
 
     @Test

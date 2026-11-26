@@ -1,6 +1,7 @@
 package com.petcare.implementaciones;
 
 import com.petcare.interfaces.CitaDAO;
+import com.petcare.interfaces.CategoriaDAO;
 import com.petcare.interfaces.CitaService;
 import com.petcare.interfaces.ClienteDAO;
 import com.petcare.interfaces.MascotaDAO;
@@ -26,12 +27,14 @@ public class CitaServiceImpl implements CitaService {
     private static final BigDecimal TARIFA_VIP = new BigDecimal("0.85");
     private static final BigDecimal RECARGO_URGENCIAS = new BigDecimal("1.20");
 
+    private final CategoriaDAO categorias;
     private final CitaDAO citas;
     private final ClienteDAO clientes;
     private final MascotaDAO mascotas;
     private final ServicioDAO servicios;
 
-    public CitaServiceImpl(CitaDAO citas, MascotaDAO mascotas, ServicioDAO servicios, ClienteDAO clientes) {
+    public CitaServiceImpl(CitaDAO citas, MascotaDAO mascotas, ServicioDAO servicios, ClienteDAO clientes, CategoriaDAO categorias) {
+        this.categorias = categorias;
         this.citas = citas;
         this.clientes = clientes;
         this.mascotas = mascotas;
@@ -54,6 +57,9 @@ public class CitaServiceImpl implements CitaService {
         if (turno == null || !turno.isAfter(LocalDateTime.now(LIMA))) {
             throw new IllegalArgumentException("El turno debe ser futuro.");
         }
+        if (turno.getHour() < 8 || turno.getHour() >= 18) {
+            throw new IllegalArgumentException("Elige un turno entre las 08:00 y las 17:30.");
+        }
         if (turno.getMinute() % 30 != 0 || turno.getSecond() != 0 || turno.getNano() != 0) {
             throw new IllegalArgumentException("Elige un turno a la hora en punto o a la media hora.");
         }
@@ -67,6 +73,9 @@ public class CitaServiceImpl implements CitaService {
         }
         var mascota = mascotas.buscar(mascotaId);
         var servicio = servicios.buscar(servicioId);
+        if (!categorias.bloquearActiva(servicio.getCategoria().getId())) {
+            throw new IllegalArgumentException("La categoría del servicio está inactiva.");
+        }
         if (!mascota.isActivo() || !servicio.isActivo()) {
             throw new IllegalArgumentException("La mascota y el servicio deben estar activos.");
         }

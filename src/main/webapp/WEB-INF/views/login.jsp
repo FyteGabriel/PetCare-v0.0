@@ -1,6 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="titulo" value="Iniciar sesión"/>
+<c:set var="titulo" value="Login"/>
 <%@ include file="componentes/inicio.jspf" %>
 
 <form class="col-md-6 mx-auto" action="${base}/login" method="post">

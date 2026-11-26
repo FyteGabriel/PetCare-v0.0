@@ -8,8 +8,8 @@
     <title><c:out value="${titulo}"/> · PetCare</title>
     <link rel="stylesheet" href="${base}/vendor/bootstrap/bootstrap.min.css">
 </head>
-<body class="bg-light">
+<body>
 <%@ include file="menu.jspf" %>
-<main class="container py-4" id="contenido">
-    <h1 class="h3 mb-3"><c:out value="${titulo}"/></h1>
+<main class="container-fluid py-3 ${titulo == 'Publicidad' ? 'px-0' : 'px-md-4'}" id="contenido">
+    <h1 class="${titulo == 'Publicidad' ? 'visually-hidden' : 'h3 mb-3'}"><c:out value="${titulo}"/></h1>
     <%@ include file="mensajes.jspf" %>

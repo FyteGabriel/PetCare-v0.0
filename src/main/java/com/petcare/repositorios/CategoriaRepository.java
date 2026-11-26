@@ -11,7 +11,7 @@ import java.util.List;
 
 @Repository
 public class CategoriaRepository implements CategoriaDAO {
-    private static final String CONSULTA = "SELECT id, nombre FROM categorias";
+    private static final String CONSULTA = "SELECT id, nombre, activa FROM categorias";
     private final JdbcTemplate jdbc;
 
     public CategoriaRepository(JdbcTemplate jdbc) {
@@ -41,12 +41,18 @@ public class CategoriaRepository implements CategoriaDAO {
 
     @Override
     public void eliminar(long id) {
-        if (jdbc.update("DELETE FROM categorias WHERE id = ?", id) == 0) {
+        if (jdbc.update("UPDATE categorias SET activa = false WHERE id = ?", id) == 0) {
             throw new IllegalArgumentException("El registro ya no existe.");
         }
     }
 
+    @Override
+    public boolean bloquearActiva(long id) {
+        return !jdbc.queryForList("SELECT id FROM categorias WHERE id = ? AND activa = true FOR UPDATE",
+                Long.class, id).isEmpty();
+    }
+
     private Categoria mapear(ResultSet rs, int fila) throws SQLException {
-        return new Categoria(rs.getLong("id"), rs.getString("nombre"));
+        return new Categoria(rs.getLong("id"), rs.getString("nombre"), rs.getBoolean("activa"));
     }
 }

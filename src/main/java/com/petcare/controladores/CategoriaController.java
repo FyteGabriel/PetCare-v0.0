@@ -43,10 +43,10 @@ public class CategoriaController {
         return "redirect:/categorias";
     }
 
-    @PostMapping("/eliminar")
+    @PostMapping({"/desactivar", "/eliminar"})
     public String eliminar(@RequestParam long id, RedirectAttributes redirect) {
         categoriaService.eliminar(id);
-        redirect.addFlashAttribute("mensaje", "Categoría eliminada.");
+        redirect.addFlashAttribute("mensaje", "Categoría desactivada.");
         return "redirect:/categorias";
     }
 

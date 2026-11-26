@@ -33,11 +33,11 @@ La base anterior `petcare` se conserva. Esta versión usa el esquema simplificad
 
 ## Demostración de las cinco reglas
 
-Consulta la [guía de exposición manual](docs/DEMOSTRACION_REGLAS.md) para verificar el descuento VIP, el recargo de Urgencias, la reserva pendiente por mascota y servicio, la baja de mascotas y el cierre definitivo de citas desde las pantallas del sistema.
+Consulta la [guía de exposición manual](docs/DEMOSTRACION_REGLAS.md) para verificar el descuento VIP, el recargo de Urgencias, los turnos libres, la jornada y la baja lógica de categorías desde las pantallas del sistema.
 
 ## Dashboard
 
-Muestra cinco indicadores puntuales y ocho gráficas individuales de líneas. Los primeros cinco gráficos cubren citas, clientes, mascotas, servicios y categorías. Los otros tres muestran citas atendidas, canceladas y el monto de las atendidas. Cada serie se calcula con datos de MySQL agrupados por fecha de cita. JavaScript dibuja los ejes, los puntos y la línea usando el elemento HTML `canvas`.
+Dos tablas muestran cinco indicadores de hoy y ocho métricas por fecha para los últimos siete días. La vista consulta los datos cada cinco segundos mientras está visible.
 
 ## Elegir puerto y JDK
 

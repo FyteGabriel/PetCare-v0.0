@@ -13,7 +13,7 @@ import java.util.List;
 @Repository
 public class ServicioRepository implements ServicioDAO {
     private static final String CONSULTA = """
-            SELECT s.id, s.nombre, s.precio, s.activo, c.id AS categoria_id, c.nombre AS categoria
+            SELECT s.id, s.nombre, s.precio, s.activo, c.id AS categoria_id, c.nombre AS categoria, c.activa AS categoria_activa
             FROM servicios s JOIN categorias c ON c.id = s.categoria_id
             """;
     private final JdbcTemplate jdbc;
@@ -56,7 +56,7 @@ public class ServicioRepository implements ServicioDAO {
     }
 
     private Servicio mapear(ResultSet rs, int fila) throws SQLException {
-        Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"));
+        Categoria categoria = new Categoria(rs.getLong("categoria_id"), rs.getString("categoria"), rs.getBoolean("categoria_activa"));
         return new Servicio(rs.getLong("id"), rs.getString("nombre"), rs.getBigDecimal("precio"),
                 rs.getBoolean("activo"), categoria);
     }

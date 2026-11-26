@@ -3,7 +3,6 @@ package com.petcare.implementaciones;
 import com.petcare.interfaces.CategoriaDAO;
 import com.petcare.interfaces.CategoriaService;
 import com.petcare.modelos.Categoria;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,11 +37,7 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     @Override
     public void eliminar(long id) {
-        try {
-            categoriaDAO.eliminar(id);
-        } catch (DataIntegrityViolationException error) {
-            throw new IllegalArgumentException("La categoría tiene servicios asociados.");
-        }
+        categoriaDAO.eliminar(id);
     }
 
     private void guardar(Long id, String nombre) {

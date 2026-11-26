@@ -6,6 +6,7 @@ import com.petcare.interfaces.ServicioService;
 import com.petcare.modelos.Categoria;
 import com.petcare.modelos.Servicio;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -31,11 +32,13 @@ public class ServicioServiceImpl implements ServicioService {
     }
 
     @Override
+    @Transactional
     public void registrar(String nombre, BigDecimal precio, long categoriaId) {
         guardar(null, nombre, precio, categoriaId);
     }
 
     @Override
+    @Transactional
     public void actualizar(long id, String nombre, BigDecimal precio, long categoriaId) {
         guardar(id, nombre, precio, categoriaId);
     }
@@ -49,8 +52,8 @@ public class ServicioServiceImpl implements ServicioService {
         if (nombre == null || nombre.isBlank() || nombre.trim().length() > 120) {
             throw new IllegalArgumentException("Ingresa un nombre de hasta 120 caracteres.");
         }
+        if (!categoriaDAO.bloquearActiva(categoriaId)) throw new IllegalArgumentException("Elige una categoría activa.");
         Categoria categoria = categoriaDAO.buscar(categoriaId);
-        if (categoria == null) throw new IllegalArgumentException("Elige una categoría registrada.");
         if (precio == null || precio.signum() <= 0 || precio.scale() > 2
                 || precio.compareTo(new BigDecimal("9999999999.99")) > 0) {
             throw new IllegalArgumentException("Ingresa un precio positivo con hasta dos decimales.");

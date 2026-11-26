@@ -9,6 +9,14 @@ CREATE TABLE IF NOT EXISTS categorias (
     nombre VARCHAR(120) NOT NULL
 ) ENGINE=InnoDB;
 
+-- Migración idempotente para instalaciones anteriores de MySQL y MariaDB.
+SET @migrar_categoria = IF(EXISTS(SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'categorias' AND column_name = 'activa'),
+    'SELECT 1', 'ALTER TABLE categorias ADD COLUMN activa BOOLEAN NOT NULL DEFAULT TRUE');
+PREPARE migracion FROM @migrar_categoria;
+EXECUTE migracion;
+DEALLOCATE PREPARE migracion;
+
 CREATE TABLE IF NOT EXISTS mascotas (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(120) NOT NULL,

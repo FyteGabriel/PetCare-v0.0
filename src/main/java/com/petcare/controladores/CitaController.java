@@ -4,7 +4,6 @@ import com.petcare.interfaces.CitaService;
 import com.petcare.interfaces.MascotaService;
 import com.petcare.interfaces.ServicioService;
 import com.petcare.modelos.Mascota;
-import com.petcare.modelos.Servicio;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,6 +17,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
 
 @Controller
 @RequestMapping("/citas")
@@ -33,12 +34,25 @@ public class CitaController {
     }
 
     @GetMapping
-    public String pantalla(@RequestParam(required = false) Long editar, Model model) {
-        model.addAttribute("registros", citaService.listar());
+    public String pantalla(@RequestParam(required = false) Long editar,
+                           @RequestParam(required = false) LocalDate fecha, Model model) {
+        var registros = citaService.listar();
+        model.addAttribute("registros", registros);
+        var ahora = LocalDateTime.now(ZoneId.of("America/Lima"));
+        if (fecha == null) fecha = ahora.toLocalDate().plusDays(1);
+        var ocupados = new HashSet<LocalDateTime>();
+        for (var cita : registros) {
+            if (!"CANCELADA".equals(cita.getEstado())) ocupados.add(cita.getFechaHora());
+        }
+        var libres = new ArrayList<LocalDateTime>();
+        for (var hora = fecha.atTime(8, 0); hora.isBefore(fecha.atTime(18, 0)); hora = hora.plusMinutes(30)) {
+            if (hora.isAfter(ahora) && !ocupados.contains(hora)) libres.add(hora);
+        }
+        model.addAttribute("fecha", fecha);
+        model.addAttribute("horarios", libres);
         if (editar != null) model.addAttribute("registro", citaService.buscar(editar));
         model.addAttribute("mascotasActivas", mascotaService.listar().stream().filter(Mascota::isActivo).toList());
-        model.addAttribute("serviciosActivos", servicioService.listar().stream().filter(Servicio::isActivo).toList());
-        model.addAttribute("turnoSugerido", LocalDate.now(ZoneId.of("America/Lima")).plusDays(1) + "T10:30");
+        model.addAttribute("serviciosActivos", servicioService.listar().stream().filter(s -> s.isActivo() && s.getCategoria().isActiva()).toList());
         return "citas";
     }
 
@@ -48,7 +62,7 @@ public class CitaController {
                           RedirectAttributes redirect) {
         var monto = citaService.agendar(mascotaId, servicioId, turno);
         redirect.addFlashAttribute("mensaje", "Cita programada. Monto final: S/ " + monto);
-        return "redirect:/citas";
+        return "redirect:/citas?fecha=" + turno.toLocalDate();
     }
 
     @PostMapping("/atender")

@@ -29,7 +29,7 @@ public class ServicioController {
     public String pantalla(@RequestParam(required = false) Long editar, Model model) {
         model.addAttribute("registros", servicioService.listar());
         if (editar != null) model.addAttribute("registro", servicioService.buscar(editar));
-        model.addAttribute("categorias", categorias.listar());
+        model.addAttribute("categorias", categorias.listar().stream().filter(c -> c.isActiva()).toList());
         return "servicios";
     }
 
