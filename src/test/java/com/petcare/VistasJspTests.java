@@ -60,14 +60,24 @@ class VistasJspTests {
         assertTrue(login.body().contains("Resumen de hoy"));
 
         for (String ruta : new String[]{
-                "/login", "/publicidad", "/contacto", "/dashboard",
-                "/categorias", "/servicios", "/clientes", "/mascotas", "/citas", "/citas?editar=" + citaId
+                "/login", "/publicidad", "/contacto", "/dashboard", "/dashboard?tablas=true",
+                "/categorias", "/servicios", "/clientes", "/mascotas", "/citas", "/atencion", "/atencion?editar=" + citaId
         }) {
             var respuesta = cliente.send(
                     HttpRequest.newBuilder(URI.create(base + ruta)).GET().build(),
                     HttpResponse.BodyHandlers.ofString());
             assertEquals(200, respuesta.statusCode(), "Error HTTP en " + ruta);
             assertFalse(respuesta.body().contains("Whitelabel Error Page"), "Error JSP en " + ruta);
+            if ("/dashboard".equals(ruta)) {
+                assertTrue(respuesta.body().contains("<polyline"));
+                assertTrue(respuesta.body().contains("Categorías"));
+            }
+            if ("/publicidad".equals(ruta)) {
+                assertFalse(respuesta.body().contains("Servicios de la veterinaria"));
+            }
+            if ("/contacto".equals(ruta)) {
+                assertFalse(respuesta.body().contains("El mensaje no se envió"));
+            }
         }
     }
 }

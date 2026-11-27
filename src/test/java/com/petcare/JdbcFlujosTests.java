@@ -78,7 +78,7 @@ class JdbcFlujosTests {
         citas.agendar(luna, consulta, horario);
         mvc.perform(get(panel).session(sesion))
                 .andExpect(model().attribute("horarios", not(hasItem(horario))));
-        mvc.perform(post("/citas/cancelar").session(sesion)
+        mvc.perform(post("/atencion/cancelar").session(sesion)
                         .param("id", citaDe(luna).id().toString()))
                 .andExpect(redirectedUrl(panel));
         mvc.perform(get(panel).session(sesion)).andExpect(model().attribute("horarios", hasItem(horario)));

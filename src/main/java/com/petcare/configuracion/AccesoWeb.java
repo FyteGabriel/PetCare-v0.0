@@ -12,7 +12,7 @@ public class AccesoWeb implements WebMvcConfigurer, HandlerInterceptor {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(this).addPathPatterns(
-                "/dashboard", "/categorias/**", "/servicios/**", "/clientes/**", "/mascotas/**", "/citas/**");
+                "/dashboard", "/categorias/**", "/servicios/**", "/clientes/**", "/mascotas/**", "/citas/**", "/atencion/**");
     }
 
     @Override
