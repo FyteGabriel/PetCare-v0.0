@@ -1,42 +1,26 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PetCare - Contacto</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
-</head>
-<body>
-    <%@ include file="componentes/header.jsp" %>
-    <%@ include file="componentes/menu.jsp" %>
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="titulo" value="Contacto"/>
+<%@ include file="componentes/inicio.jspf" %>
 
-    <main class="contenedor">
-        <span class="etiqueta">Ayuda</span>
-        <h1>Contacto</h1>
+<section class="mb-4">
+    <h2 class="h5">Consultorio veterinario</h2>
+    <p class="mb-1">Ubicación: Huancayo, Perú.</p>
+    <p class="mb-1">Teléfono: 999 999 999</p>
+    <p class="mb-0">Horario de atención: lunes a domingo, de 08:00 a 18:00.</p>
+</section>
+<form onsubmit="event.preventDefault(); document.getElementById('aviso').hidden = false;">
+    <h2 class="h5">Consulta de demostración</h2>
+    <label for="nombre">Nombre</label>
+    <input class="form-control mb-3" id="nombre" required>
+    <label for="correo">Correo</label>
+    <input class="form-control mb-3" id="correo" type="email" required>
+    <label for="telefono">Teléfono</label>
+    <input class="form-control mb-3" id="telefono" type="tel" required>
+    <label for="mensaje">Mensaje</label>
+    <textarea class="form-control mb-3" id="mensaje" rows="3" required></textarea>
+    <button class="btn btn-primary" type="submit">Probar consulta</button>
+    <p id="aviso" class="form-text mb-0" role="status" hidden>Demostración. El mensaje no se envió.</p>
+</form>
 
-        <div class="contacto-grid">
-            <section class="panel">
-                <h2>Información</h2>
-                <p><strong>Teléfono:</strong> 999 999 999</p>
-                <p><strong>Correo:</strong> contacto@petcare.com</p>
-                <p><strong>Horario:</strong> Lunes a sábado</p>
-                <div class="mapa-wireframe">Espacio para mapa</div>
-            </section>
-
-            <section class="panel">
-                <h2>Enviar mensaje</h2>
-                <form>
-                    <label for="nombre">Nombre</label>
-                    <input id="nombre" name="nombre" type="text" placeholder="Tu nombre">
-
-                    <label for="mensaje">Mensaje</label>
-                    <textarea id="mensaje" name="mensaje" rows="5" placeholder="Escribe tu mensaje"></textarea>
-
-                    <button class="boton" type="button">Enviar</button>
-                </form>
-            </section>
-        </div>
-    </main>
-</body>
-</html>
+<%@ include file="componentes/footer.jspf" %>
