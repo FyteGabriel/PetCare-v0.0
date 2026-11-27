@@ -49,6 +49,7 @@ public class ServicioRepository implements ServicioDAO {
             throw new IllegalArgumentException("El registro ya no existe.");
         }
     }
+
     @Override
     public void reactivar(long id) {
         if (jdbc.update(

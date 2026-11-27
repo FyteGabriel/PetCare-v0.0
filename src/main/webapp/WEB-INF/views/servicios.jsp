@@ -1,3 +1,4 @@
+
 <%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
@@ -69,10 +70,10 @@
                 <td>S/ ${fila.precio}</td>
                 <td>${fila.activo ? 'Activo' : 'Inactivo'}</td>
                 <td>
-                    <a class="btn btn-sm btn-outline-secondary"
-                       href="${base}/servicios?editar=${fila.id}">
-                        Editar
-                    </a>
+                   <a class="btn btn-sm btn-outline-secondary"
+                      href="${base}/servicios?editar=${fila.id}">
+                       Editar
+                   </a>
 
                     <c:choose>
                         <c:when test="${fila.activo}">
@@ -82,16 +83,15 @@
                                         name="id" value="${fila.id}">
                                     Desactivar
                                 </button>
-                                </button>
+
                             </form>
                         </c:when>
                         <c:otherwise>
                             <form action="${base}/servicios/reactivar"
                                   method="post" class="d-inline">
-                               <button class="btn btn-sm btn-outline-success"
-                                       name="id" value="${fila.id}">
-                                   Activar
-                               </button>
+                                <button class="btn btn-sm btn-outline-success"
+                                        name="id" value="${fila.id}">
+                                    Activar
                                 </button>
                             </form>
                         </c:otherwise>

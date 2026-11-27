@@ -45,6 +45,11 @@ public class ServicioServiceImpl implements ServicioService {
         servicioDAO.desactivar(id);
     }
 
+    @Override
+    public void reactivar(long id) {
+        servicioDAO.reactivar(id);
+    }
+
     private void guardar(Long id, String nombre, BigDecimal precio, long categoriaId) {
         if (nombre == null || nombre.isBlank() || nombre.trim().length() > 120) {
             throw new IllegalArgumentException("Ingresa un nombre de hasta 120 caracteres.");
@@ -56,9 +61,5 @@ public class ServicioServiceImpl implements ServicioService {
             throw new IllegalArgumentException("Ingresa un precio positivo con hasta dos decimales.");
         }
         servicioDAO.guardar(new Servicio(id, nombre.trim(), precio, true, categoria));
-    }
-    @Override
-    public void reactivar(long id) {
-        servicioDAO.reactivar(id);
     }
 }
